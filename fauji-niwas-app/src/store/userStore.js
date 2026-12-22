@@ -1,5 +1,11 @@
+/**
+ * User Preferences Zustand Store
+ *
+ * Persists wishlist, recently viewed, contacted properties, rank bracket, and comparison list.
+ */
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
+import { STORAGE_KEYS } from '../config/constants.js';
 
 export const useUserStore = create(
   persist(
@@ -8,37 +14,46 @@ export const useUserStore = create(
       seen: [],
       contacted: [],
       rank: 'OR', // 'OR' | 'JCO' | 'Officer'
+      comparison: [],
+
       setRank: (rank) => set({ rank }),
+
       toggleWishlist: (id) => {
+        if (!id) return;
         const { wishlist } = get();
-        if (wishlist.includes(id)) {
-          set({ wishlist: wishlist.filter(x => x !== id) });
-        } else {
-          set({ wishlist: [...wishlist, id] });
-        }
+        set({
+          wishlist: wishlist.includes(id)
+            ? wishlist.filter((x) => x !== id)
+            : [...wishlist, id],
+        });
       },
+
       addSeen: (id) => {
+        if (!id) return;
         const { seen } = get();
         if (!seen.includes(id)) {
-          set({ seen: [id, ...seen].slice(0, 50) }); // Keep last 50
+          set({ seen: [id, ...seen].slice(0, 50) });
         }
       },
+
       addContacted: (id) => {
+        if (!id) return;
         const { contacted } = get();
         if (!contacted.includes(id)) {
           set({ contacted: [id, ...contacted] });
         }
       },
-      comparison: [],
+
       toggleComparison: (id) => {
+        if (!id) return;
         const { comparison } = get();
-        if (comparison.includes(id)) {
-          set({ comparison: comparison.filter(x => x !== id) });
-        } else {
-          set({ comparison: [...comparison, id].slice(-2) }); // Keep last 2
-        }
-      }
+        set({
+          comparison: comparison.includes(id)
+            ? comparison.filter((x) => x !== id)
+            : [...comparison, id].slice(-2),
+        });
+      },
     }),
-    { name: 'faujiniwas-user-prefs' }
+    { name: STORAGE_KEYS.USER_STORE }
   )
 );
