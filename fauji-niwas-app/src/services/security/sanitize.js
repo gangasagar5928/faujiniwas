@@ -1,14 +1,8 @@
+/**
+ * Input Sanitization & XSS Defense
+ */
 import DOMPurify from 'dompurify';
 
-/**
- * Security & Sanitization Engine
- * Protects against Stored, Reflected, and DOM-based Cross-Site Scripting (XSS).
- */
-
-/**
- * Escapes unsafe HTML characters into safe HTML entities.
- * Use for string interpolation into HTML templates.
- */
 export function escapeHtml(str) {
   if (str === null || str === undefined) return '';
   return String(str)
@@ -19,14 +13,10 @@ export function escapeHtml(str) {
     .replace(/'/g, '&#39;');
 }
 
-/**
- * Strips all HTML tags and suspicious protocols, returning pure plain text.
- * Trims excess whitespace.
- */
 export function sanitizeText(str, maxLength = 1000) {
   if (!str) return '';
   const cleaned = String(str)
-    .replace(/<[^>]*>/g, '') // strip HTML tags
+    .replace(/<[^>]*>/g, '')
     .replace(/javascript:/gi, '')
     .replace(/data:text\/html/gi, '')
     .replace(/vbscript:/gi, '')
@@ -34,9 +24,6 @@ export function sanitizeText(str, maxLength = 1000) {
   return cleaned.slice(0, maxLength);
 }
 
-/**
- * Sanitizes rich HTML content using DOMPurify with strict whitelist.
- */
 export function sanitizeHtml(dirtyHtml) {
   if (!dirtyHtml) return '';
   return DOMPurify.sanitize(dirtyHtml, {
@@ -47,10 +34,6 @@ export function sanitizeHtml(dirtyHtml) {
   });
 }
 
-/**
- * Validates and sanitizes a complete rental or marketplace listing object.
- * Enforces schema boundaries and prevents field injection.
- */
 export function sanitizeListingData(form) {
   return {
     name: sanitizeText(form.name, 120),
