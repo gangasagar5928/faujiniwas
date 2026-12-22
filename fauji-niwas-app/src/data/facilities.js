@@ -1,66 +1,6 @@
-export const state = {
-    map: null,
-    markerCluster: null,
-    markers: {},
-    typeFilter: 'all',
-    smartSearchQ: '',
-    sortPref: 'new',
-    maxPrice: 100000,
-    listings: [],
-    draftCoords: { lat: 22.5, lng: 82.0 },
-    currentReportId: null,
-    furnishFilter: 'all',
-    availFilter:   'all',
-    sqftFilter:    'all',
-    ownerFilter:   'all',
-    termFilter:    'all',
-    schoolKmFilter: null,
-};
-
-export const SSB_DORMS = [
-    { id: 'ssb1', name: 'Pragati Guesthouse', ssb: '1 SSB Allahabad', city: 'Prayagraj', area: 'Civil Lines', lat: 25.4358, lng: 81.8463, price: 400, type: 'Dormitory', distance: '1.2', amenities: ['AC', 'Mess', 'Locker'], budget: '₹', desc: 'Basic clean dorm, 5-min auto to Allahabad SSB.' },
-    { id: 'ssb2', name: 'Station Rest House', ssb: '1 SSB Allahabad', city: 'Prayagraj', area: 'Naini', lat: 25.4025, lng: 81.8611, price: 600, type: 'Single Room', distance: '2.5', amenities: ['AC', 'WiFi', 'Attached Bath'], budget: '₹', desc: 'Quiet rooms near railway station.' },
-    { id: 'ssb3', name: 'Shivam Dormitory', ssb: '2 SSB Bhopal', city: 'Bhopal', area: 'Habibganj', lat: 23.2340, lng: 77.4342, price: 350, type: 'Dormitory', distance: '3.0', amenities: ['Common Bath', 'Mess', 'Locker'], budget: '₹', desc: 'Budget-friendly dorm near Bhopal SSB.' },
-    { id: 'ssb4', name: 'Hotel Palash Residency', ssb: '2 SSB Bhopal', city: 'Bhopal', area: 'MP Nagar', lat: 23.2240, lng: 77.4428, price: 900, type: 'Single Room', distance: '4.0', amenities: ['AC', 'WiFi', 'TV', 'Geyser'], budget: '₹₹', desc: 'Mid-range hotel. Good for candidates wanting comfort.' },
-    { id: 'ssb5', name: 'Kapurthala Youth Hostel', ssb: '3 SSB Kapurthala', city: 'Kapurthala', area: 'Bus Stand Road', lat: 31.3798, lng: 75.3733, price: 300, type: 'Dormitory', distance: '1.8', amenities: ['Fan Rooms', 'Mess', 'Common Bath'], budget: '₹', desc: 'Most popular among SSB candidates.' },
-    { id: 'ssb6', name: 'Hotel Satluj', ssb: '3 SSB Kapurthala', city: 'Kapurthala', area: 'GT Road', lat: 31.3851, lng: 75.3810, price: 700, type: 'Single Room', distance: '2.2', amenities: ['AC', 'WiFi', 'Hot Water'], budget: '₹₹', desc: 'Decent private rooms. Auto to SSB in 10 mins.' },
-    { id: 'ssb7', name: 'SSB Candidate Lodge', ssb: '21 SSB Bangalore', city: 'Bengaluru', area: 'Vijayanagar', lat: 12.9716, lng: 77.5946, price: 500, type: 'Dormitory', distance: '2.8', amenities: ['Common Bath', 'Mess', 'Locker'], budget: '₹', desc: 'Near Bangalore SSB centre.' },
-    { id: 'ssb8', name: 'OYO – Manekshaw Nagar', ssb: '21 SSB Bangalore', city: 'Bengaluru', area: 'Cantonment', lat: 12.9882, lng: 77.6101, price: 1200, type: 'Single Room', distance: '1.5', amenities: ['AC', 'WiFi', 'Geyser', 'TV'], budget: '₹₹₹', desc: 'Premium option close to SSB.' },
-    { id: 'ssb9', name: 'Landmark PG House', ssb: '17 SSB Allahabad (Air)', city: 'Prayagraj', area: 'Bamrauli', lat: 25.4483, lng: 81.7337, price: 450, type: 'PG/Room', distance: '1.0', amenities: ['Fan', 'Mess', 'Attached Bath'], budget: '₹', desc: 'Closest budget PG to Air Force SSB gate.' },
-    { id: 'ssb14', name: 'Delhi Cantt Candidate Stay', ssb: 'SSB Delhi', city: 'New Delhi', area: 'Delhi Cantt', lat: 28.5961, lng: 77.1587, price: 600, type: 'Dormitory', distance: '1.2', amenities: ['AC', 'WiFi', 'Attached Bath'], budget: '₹₹', desc: 'Popular among Delhi SSB candidates.' },
-];
-
-export const FOOD_BY_CITY = {
-    'Prayagraj': [
-        { name: 'El Chico Restaurant', type: 'North Indian', budget: '₹₹', note: 'Great thali, AC seating' },
-        { name: 'Sharma Dhaba', type: 'Veg Dhaba', budget: '₹', note: 'Under ₹100 full meal' }
-    ],
-    'Bhopal': [
-        { name: 'Bapu Ki Kutia', type: 'Thali', budget: '₹', note: 'Unlimited thali ₹120' },
-        { name: 'Manohar Dairy', type: 'Sweets', budget: '₹', note: 'Iconic since 1940' }
-    ],
-    'Pune': [
-        { name: 'Vaishali Restaurant', type: 'South Indian', budget: '₹₹', note: 'Iconic FC Road' },
-        { name: 'Cafe Goodluck', type: 'Irani Cafe', budget: '₹', note: 'Bun maska ₹40' }
-    ],
-    'Delhi': [
-        { name: 'Karim\'s Jama Masjid', type: 'Mughlai', budget: '₹₹', note: 'Legendary since 1913' },
-        { name: 'Haldiram\'s CP', type: 'Veg / Sweets', budget: '₹', note: 'Thali ₹150' }
-    ],
-    'Lucknow': [
-        { name: 'Tunday Kababi', type: 'Mughlai', budget: '₹', note: 'World-famous galouti kebab' },
-        { name: 'Dastarkhwan', type: 'Awadhi', budget: '₹', note: 'Dum biryani & nihari' }
-    ],
-    'Bengaluru': [
-        { name: 'MTR Restaurant', type: 'South Indian', budget: '₹₹', note: 'Best idli-vada' },
-        { name: 'Vidyarthi Bhavan', type: 'South Indian', budget: '₹', note: 'Famous masala dosa' }
-    ],
-    'Secunderabad': [
-        { name: 'Paradise Biryani', type: 'Biryani', budget: '₹₹', note: 'Iconic Hyderabadi biryani' },
-        { name: 'Café Bahar', type: 'Irani/Tea', budget: '₹', note: 'Best Irani chai' }
-    ]
-};
-
+/**
+ * Garrison & Cantonment Facilities Dataset (Schools, Hospitals, Canteens)
+ */
 export const ARMY_SCHOOLS = [
     {
         "name": "Army Public School, Amritsar",
@@ -2140,20 +2080,4 @@ export const CANTEENS = [
         "lat": null,
         "lng": null
     }
-];
-
-export const CITY_ALIASES = {
-    'bangalore': 'bengaluru',
-    'allahabad': 'prayagraj',
-    'mysore': 'mysuru',
-    'hyderabad': 'secunderabad',
-    'pune camp': 'pune',
-    'gurgaon': 'delhi',
-    'noida': 'delhi'
-};
-
-export const CAB_ROUTES = [
-    { id: 'c1', from: 'Ambala Cantt', to: 'Delhi Cantt', via: 'NH44', distance: '~250 km', contact: 'Connect via Chat' },
-    { id: 'c2', from: 'Pune', to: 'Mumbai Airport', via: 'Expressway', distance: '~150 km', contact: 'Connect via Chat' },
-    { id: 'c3', from: 'Mhow', to: 'Indore Airport', via: 'NH52', distance: '~25 km', contact: 'Connect via Chat' }
 ];
