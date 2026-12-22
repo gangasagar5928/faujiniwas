@@ -5,7 +5,6 @@ import styles from './DeviceLoginAlert.module.css';
 /**
  * DeviceLoginAlert — "New Device Detected" notification toast.
  * Shows once when a login from a new device fingerprint is detected.
- * Dismisses on click or auto-dismisses after 10 seconds.
  */
 export default function DeviceLoginAlert({ device, browser, onDismiss }) {
   const [visible, setVisible] = useState(true);
@@ -36,10 +35,21 @@ export default function DeviceLoginAlert({ device, browser, onDismiss }) {
             <div className={styles.title}>New Device Login Detected</div>
             <div className={styles.sub}>
               Signed in from <strong>{browser}</strong> on <strong>{device}</strong>.
-              <span className={styles.hint}> Not you? Go to Profile → Security to manage sessions.</span>
+              <span className={styles.hint}>
+                {' '}
+                Not you? Go to Profile → Security to manage sessions.
+              </span>
             </div>
           </div>
-          <motion.button className={styles.close} onClick={dismiss} aria-label="Dismiss" whileTap={{ scale: 0.8 }}>✕</motion.button>
+          <motion.button
+            type="button"
+            className={styles.close}
+            onClick={dismiss}
+            aria-label="Dismiss"
+            whileTap={{ scale: 0.8 }}
+          >
+            ✕
+          </motion.button>
         </motion.div>
       )}
     </AnimatePresence>

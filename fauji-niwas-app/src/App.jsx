@@ -1,47 +1,51 @@
-import React, { Suspense, lazy, useState, useEffect, useMemo, useCallback, useRef } from 'react';
-import { HelmetProvider } from 'react-helmet-async';
-import { useListings } from './hooks/useListings';
-import { useAuth } from './hooks/useAuth';
-import { useFilterStore } from './store/filterStore';
-import UnifiedBentoDashboard from './components/AppShell/UnifiedBentoDashboard';
-import Loader from './components/UI/Loader';
-import Toast from './components/UI/Toast';
-import ErrorBoundary from './components/UI/ErrorBoundary';
-import SessionGuard from './components/Auth/SessionGuard';
+import { Suspense, lazy, useState, useEffect } from 'react';
+import { Helmet } from 'react-helmet-async';
+import { AUTH_INIT_TIMEOUT_MS, STORAGE_KEYS } from './config/constants';
+import { useListings, useAuth } from './hooks';
+import { useFilterStore, useUiStore } from './store';
+import { readStorage, removeStorage } from './utils/storage';
+import { logger } from './utils/logger';
+import { UnifiedBentoDashboard } from './components/layout';
+import { Loader, Toast, ErrorBoundary, ConsentBanner } from './components/common';
+import { SessionGuard } from './components/auth';
+import AccessibilityModal from './components/modals/AccessibilityModal';
+import DetailModal from './components/modals/DetailModal';
 
-import AccessibilityModal from './components/Modals/AccessibilityModal';
-import DetailModal from './components/Modals/DetailModal';
-
-// Lazy-load secondary modals — off critical path
-const PostModal      = lazy(() => import('./components/Modals/PostModal'));
-const ProfileModal   = lazy(() => import('./components/Modals/ProfileModal'));
-const ReportModal    = lazy(() => import('./components/Modals/ReportModal'));
-const TransfersModal = lazy(() => import('./components/Modals/TransfersModal'));
-const CompareModal   = lazy(() => import('./components/Modals/CompareModal'));
-const FoodPanel      = lazy(() => import('./components/Food/FoodPanel'));
-const LegalModal     = lazy(() => import('./components/Modals/LegalModal'));
-const ChatModal      = lazy(() => import('./components/Modals/ChatModal'));
-const AdminModal     = lazy(() => import('./components/Modals/AdminModal'));
-const RelocationModal = lazy(() => import('./components/Modals/RelocationModal'));
-const AiHelperModal  = lazy(() => import('./components/Modals/AiHelperModal'));
-
-export const ModalContext = React.createContext(null);
+const PostModal = lazy(() => import('./components/modals/PostModal'));
+const ProfileModal = lazy(() => import('./components/modals/ProfileModal'));
+const ReportModal = lazy(() => import('./components/modals/ReportModal'));
+const TransfersModal = lazy(() => import('./components/modals/TransfersModal'));
+const CompareModal = lazy(() => import('./components/modals/CompareModal'));
+const FoodPanel = lazy(() => import('./components/food/FoodPanel'));
+const LegalModal = lazy(() => import('./components/modals/LegalModal'));
+const ChatModal = lazy(() => import('./components/modals/ChatModal'));
+const AdminModal = lazy(() => import('./components/modals/AdminModal'));
+const RelocationModal = lazy(() => import('./components/modals/RelocationModal'));
+const AiHelperModal = lazy(() => import('./components/modals/AiHelperModal'));
 
 export default function App() {
-  useListings(); // subscribe Firestore → Zustand
+  useListings();
   const { loading: authLoading, isAdmin } = useAuth();
   const setActiveView = useFilterStore((s) => s.setActiveView);
 
-  const [toast, setToast] = useState(null);
-  const toastTimerRef = useRef(null);
-  const [openModal, setOpenModal] = useState(null);
-  const [detailId, setDetailId] = useState(null);
-  const [reportId, setReportId] = useState(null);
-  const [chatConfig, setChatConfig] = useState(null);
-  const [foodCity, setFoodCity] = useState(null);
+  const openModal = useUiStore((s) => s.openModal);
+  const detailId = useUiStore((s) => s.detailId);
+  const reportId = useUiStore((s) => s.reportId);
+  const chatConfig = useUiStore((s) => s.chatConfig);
+  const foodCity = useUiStore((s) => s.foodCity);
+  const toast = useUiStore((s) => s.toast);
+
+  const openDetail = useUiStore((s) => s.openDetail);
+  const openFood = useUiStore((s) => s.openFood);
+  const openRelocation = useUiStore((s) => s.openRelocation);
+  const openAccessibility = useUiStore((s) => s.openAccessibility);
+  const openAiHelper = useUiStore((s) => s.openAiHelper);
+  const closeAll = useUiStore((s) => s.closeAll);
+  const closeFood = useUiStore((s) => s.closeFood);
+  const handlePopState = useUiStore((s) => s.handlePopState);
+
   const [isInitTimedOut, setIsInitTimedOut] = useState(false);
 
-  // Apply fixed full-height app-shell strictly when inside the app dashboard
   useEffect(() => {
     document.documentElement.classList.add('app-shell');
     document.body.classList.add('app-shell');
@@ -51,18 +55,16 @@ export default function App() {
     };
   }, []);
 
-  // Safety Timeout for Native Shells (Fixes "Blur Screen" hang)
   useEffect(() => {
     const timer = setTimeout(() => {
       if (authLoading) {
-        console.warn("Auth initialization timed out. Force-rendering UI.");
+        logger.warn('App', 'Auth initialization timed out. Force-rendering UI.');
         setIsInitTimedOut(true);
       }
-    }, 3000);
+    }, AUTH_INIT_TIMEOUT_MS);
     return () => clearTimeout(timer);
   }, [authLoading]);
 
-  // Read URL params from landing page / SEO city CTAs
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     const view = params.get('view');
@@ -75,131 +77,36 @@ export default function App() {
     const listingId = params.get('listing');
     if (listingId) {
       const timer = setTimeout(() => {
-        window.history.replaceState({ modal: 'detail' }, '');
-        setDetailId(listingId);
-        setOpenModal('detail');
+        openDetail(listingId, { replaceHistory: true });
       }, 600);
       return () => clearTimeout(timer);
     }
-  }, [setActiveView]);
+  }, [setActiveView, openDetail]);
 
   useEffect(() => {
-    const handleOpenDetailEvent = (e) => {
+    const onOpenDetailEvent = (e) => {
       const id = e?.detail?.id;
-      if (id) {
-        window.history.pushState({ modal: 'detail' }, '');
-        setDetailId(id);
-        setOpenModal('detail');
-      }
+      if (id) openDetail(id);
     };
-    window.openDetailModal = (id) => {
-      if (id) {
-        window.history.pushState({ modal: 'detail' }, '');
-        setDetailId(id);
-        setOpenModal('detail');
-      }
-    };
-    window.addEventListener('open-detail', handleOpenDetailEvent);
-    return () => {
-      window.removeEventListener('open-detail', handleOpenDetailEvent);
-      delete window.openDetailModal;
-    };
-  }, []);
-
-  // Handle hardware back button using History API
-  useEffect(() => {
-    const handlePopState = (e) => {
-      const state = e.state;
-      if (state?.modal === 'food' || (!state?.modal && foodCity)) {
-        setFoodCity(null);
-      } else {
-        setOpenModal(null);
-        setDetailId(null);
-        setReportId(null);
-        setChatConfig(null);
-      }
-    };
+    window.openDetailModal = (id) => openDetail(id);
+    window.openFoodModal = openFood;
+    window.openRelocationModal = openRelocation;
+    window.openAccessibilityModal = openAccessibility;
+    window.openFaujiChatbot = openAiHelper;
+    window.addEventListener('open-detail', onOpenDetailEvent);
     window.addEventListener('popstate', handlePopState);
-    return () => window.removeEventListener('popstate', handlePopState);
-  }, [foodCity]);
 
-  const showToast = useCallback((msg, type = 'ok', duration = 3000) => {
-    if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
-    setToast({ msg, type });
-    toastTimerRef.current = setTimeout(() => setToast(null), duration);
-  }, []);
-
-  useEffect(() => {
     return () => {
-      if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
-    };
-  }, []);
-
-  const closeModal = useCallback(() => {
-    setOpenModal(null);
-    setDetailId(null);
-    setReportId(null);
-    setChatConfig(null);
-    if (window.history.state?.modal) window.history.back();
-  }, []);
-
-  const closeFoodOnly = useCallback(() => {
-    setFoodCity(null);
-    if (window.history.state?.modal) window.history.back();
-  }, []);
-
-  const openDetail = useCallback((id) => { window.history.pushState({ modal: 'detail' }, ''); setDetailId(id); setOpenModal('detail'); }, []);
-  const openPost = useCallback(() => { window.history.pushState({ modal: 'post' }, ''); setOpenModal('post'); }, []);
-  const openProfile = useCallback(() => { window.history.pushState({ modal: 'profile' }, ''); setOpenModal('profile'); }, []);
-  const openReport = useCallback((id) => { window.history.pushState({ modal: 'report' }, ''); setReportId(id); setOpenModal('report'); }, []);
-  const openTransfers = useCallback(() => { window.history.pushState({ modal: 'transfers' }, ''); setOpenModal('transfers'); }, []);
-  const openCompare = useCallback(() => { window.history.pushState({ modal: 'compare' }, ''); setOpenModal('compare'); }, []);
-  const openFood = useCallback((city) => { window.history.pushState({ modal: 'food' }, ''); setFoodCity(city); }, []);
-  const openLegal = useCallback(() => { window.history.pushState({ modal: 'legal' }, ''); setOpenModal('legal'); }, []);
-  const openChat = useCallback((config) => { window.history.pushState({ modal: 'chat' }, ''); setChatConfig(config); setOpenModal('chat'); }, []);
-  const openAdmin = useCallback(() => { window.history.pushState({ modal: 'admin' }, ''); setOpenModal('admin'); }, []);
-  const openRelocation = useCallback(() => { window.history.pushState({ modal: 'relocation' }, ''); setOpenModal('relocation'); }, []);
-  const openAccessibility = useCallback(() => { window.history.pushState({ modal: 'accessibility' }, ''); setOpenModal('accessibility'); }, []);
-  const openAiHelper = useCallback(() => { window.history.pushState({ modal: 'ai' }, ''); setOpenModal('ai'); }, []);
-
-  const ctxValue = useMemo(() => ({
-    showToast,
-    openDetail,
-    openPost,
-    openProfile,
-    openReport,
-    openTransfers,
-    openCompare,
-    openFood,
-    openLegal,
-    openChat,
-    openAdmin,
-    openRelocation,
-    openAccessibility,
-    openAiHelper,
-    closeFood: closeFoodOnly,
-    closeAll: closeModal,
-    isAdmin,
-  }), [showToast, openDetail, openPost, openProfile, openReport, openTransfers, openCompare, openFood, openLegal, openChat, openAdmin, openRelocation, openAccessibility, openAiHelper, closeFoodOnly, closeModal, isAdmin]);
-
-  // Expose API for external widgets (like chatbot.js)
-  useEffect(() => {
-    window.openDetailModal = ctxValue.openDetail;
-    window.openFoodModal = ctxValue.openFood;
-    window.openRelocationModal = ctxValue.openRelocation;
-    window.openAccessibilityModal = ctxValue.openAccessibility;
-    window.openFaujiChatbot = ctxValue.openAiHelper;
-    return () => {
+      window.removeEventListener('open-detail', onOpenDetailEvent);
+      window.removeEventListener('popstate', handlePopState);
       delete window.openDetailModal;
       delete window.openFoodModal;
       delete window.openRelocationModal;
       delete window.openAccessibilityModal;
       delete window.openFaujiChatbot;
     };
-  }, [ctxValue.openDetail, ctxValue.openFood, ctxValue.openRelocation, ctxValue.openAccessibility, ctxValue.openAiHelper]);
+  }, [openDetail, openFood, openRelocation, openAccessibility, openAiHelper, handlePopState]);
 
-  // Signal the index.html tactical loader that the app is truly ready —
-  // keeps a single loading screen instead of a loader-then-loader flicker.
   useEffect(() => {
     if (!(authLoading && !isInitTimedOut)) {
       window.__APP_READY__ = true;
@@ -208,13 +115,12 @@ export default function App() {
     }
   }, [authLoading, isInitTimedOut]);
 
-  const isFromRedirect = typeof window !== 'undefined' && sessionStorage.getItem('fn_redirect') === 'true';
+  const isFromRedirect =
+    typeof window !== 'undefined' && readStorage(STORAGE_KEYS.REDIRECT_FLAG, null, 'session') === 'true';
 
   useEffect(() => {
-    if (sessionStorage.getItem('fn_redirect')) {
-      const timer = setTimeout(() => {
-        sessionStorage.removeItem('fn_redirect');
-      }, 800);
+    if (readStorage(STORAGE_KEYS.REDIRECT_FLAG, null, 'session')) {
+      const timer = setTimeout(() => removeStorage(STORAGE_KEYS.REDIRECT_FLAG, 'session'), 800);
       return () => clearTimeout(timer);
     }
   }, []);
@@ -222,61 +128,68 @@ export default function App() {
   if (authLoading && !isInitTimedOut && !isFromRedirect) return <Loader />;
 
   return (
-    <HelmetProvider>
-      <ModalContext.Provider value={ctxValue}>
-        <SessionGuard>
-          <ErrorBoundary>
-            <div 
-              className="w-full h-full"
-              style={{ animation: 'appFadeIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards' }}
-              inert={Boolean(openModal || foodCity) ? "" : undefined}
-            >
-              <UnifiedBentoDashboard />
-            </div>
+    <>
+      <Helmet>
+        <title>FaujiNiwas Portal — Verified Defence Housing & Cantonment Map</title>
+        <meta
+          name="description"
+          content="Search verified rentals, SSB candidate dorms, and zero-brokerage defence listings across India's 62+ military stations."
+        />
+      </Helmet>
+      <SessionGuard>
+        <ErrorBoundary>
+          <div
+            className="w-full h-full"
+            style={{ animation: 'appFadeIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards' }}
+            inert={openModal || foodCity ? '' : undefined}
+          >
+            <UnifiedBentoDashboard />
+          </div>
 
-            {/* Separate Suspense boundaries prevent sibling lazy-loads from unmounting each other */}
+          <ErrorBoundary soft compact title="Modal interrupted" subtitle="Close and reopen to continue.">
             <Suspense fallback={null}>
-              {openModal === 'detail' && <DetailModal id={detailId} onClose={closeModal} />}
+              {openModal === 'detail' && <DetailModal id={detailId} onClose={closeAll} />}
             </Suspense>
             <Suspense fallback={null}>
-              {openModal === 'post' && <PostModal onClose={closeModal} />}
+              {openModal === 'post' && <PostModal onClose={closeAll} />}
             </Suspense>
             <Suspense fallback={null}>
-              {openModal === 'profile' && <ProfileModal onClose={closeModal} />}
+              {openModal === 'profile' && <ProfileModal onClose={closeAll} />}
             </Suspense>
             <Suspense fallback={null}>
-              {openModal === 'report' && <ReportModal id={reportId} onClose={closeModal} />}
+              {openModal === 'report' && <ReportModal id={reportId} onClose={closeAll} />}
             </Suspense>
             <Suspense fallback={null}>
-              {openModal === 'transfers' && <TransfersModal onClose={closeModal} />}
+              {openModal === 'transfers' && <TransfersModal onClose={closeAll} />}
             </Suspense>
             <Suspense fallback={null}>
-              {openModal === 'compare' && <CompareModal onClose={closeModal} />}
+              {openModal === 'compare' && <CompareModal onClose={closeAll} />}
             </Suspense>
             <Suspense fallback={null}>
-              {openModal === 'legal' && <LegalModal onClose={closeModal} />}
+              {openModal === 'legal' && <LegalModal onClose={closeAll} />}
             </Suspense>
             <Suspense fallback={null}>
-              {foodCity && <FoodPanel city={foodCity} onClose={closeFoodOnly} />}
+              {foodCity && <FoodPanel city={foodCity} onClose={closeFood} />}
             </Suspense>
             <Suspense fallback={null}>
-              {openModal === 'chat' && chatConfig && <ChatModal config={chatConfig} onClose={closeModal} />}
+              {openModal === 'chat' && chatConfig && <ChatModal config={chatConfig} onClose={closeAll} />}
             </Suspense>
             <Suspense fallback={null}>
-              {openModal === 'admin' && isAdmin && <AdminModal onClose={closeModal} />}
+              {openModal === 'admin' && isAdmin && <AdminModal onClose={closeAll} />}
             </Suspense>
             <Suspense fallback={null}>
-              {openModal === 'relocation' && <RelocationModal onClose={closeModal} />}
+              {openModal === 'relocation' && <RelocationModal onClose={closeAll} />}
             </Suspense>
-            {openModal === 'accessibility' && <AccessibilityModal onClose={closeModal} />}
+            {openModal === 'accessibility' && <AccessibilityModal onClose={closeAll} />}
             <Suspense fallback={null}>
-              {openModal === 'ai' && <AiHelperModal onClose={closeModal} />}
+              {openModal === 'ai' && <AiHelperModal onClose={closeAll} />}
             </Suspense>
-
-            {toast && <Toast msg={toast.msg} type={toast.type} />}
           </ErrorBoundary>
-        </SessionGuard>
-      </ModalContext.Provider>
-    </HelmetProvider>
+
+          {toast && <Toast msg={toast.msg} type={toast.type} />}
+          <ConsentBanner onAcceptToast={(msg) => useUiStore.getState().showToast(msg, 'ok')} />
+        </ErrorBoundary>
+      </SessionGuard>
+    </>
   );
 }

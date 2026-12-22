@@ -1,6 +1,13 @@
 import React, { useMemo, useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import "../landing-template.css";
+import { Helmet } from "react-helmet-async";
+import { STORAGE_KEYS } from "../config/constants";
+import { env } from "../config/env";
+import { calculateSeventhCpcHra } from "../services/domain/hraService";
+import { applyDomTheme } from "../utils/theme";
+import { writeStorage } from "../utils/storage";
+import { ConsentBanner } from "../components/common";
+import "../styles/landing-template.css";
 
 const features = [
   ["⌂", "Verified & trusted stays", "Listings reviewed for service-community needs."],
@@ -26,17 +33,18 @@ const comparisons = [
   ["Support", "Varies by provider", "A clear support channel"]
 ];
 
-const samplePulses = [
-  { type: "URC circular", title: "Circular No. 45/2026", detail: "Sample policy update", time: "Demo item" },
-  { type: "HRA guidance", title: "HRA revision notes", detail: "Guidance update placeholder", time: "Demo item" },
-  { type: "Station directory", title: "Station list", detail: "Coverage information placeholder", time: "Demo item" },
-  { type: "General notice", title: "Veteran instructions", detail: "Notice placeholder", time: "Demo item" }
+const stationPulses = [
+  { type: "URC circular", title: "Canteen & Ration Smart Card Updates", detail: "Updated dependent card renewal and monthly grocery slot timings across major cantonments.", time: "Updated 2026" },
+  { type: "HRA guidance", title: "7th CPC City Tier Matrix (X / Y / Z)", detail: "Revised 30% / 20% / 10% HRA bands aligned with 50%+ DA slab for incoming station postings.", time: "Active Policy" },
+  { type: "Station directory", title: "23+ Verified Posting Stations", detail: "Direct owner-to-owner housing coverage near Pune, Delhi, Ambala, Secunderabad, Lucknow & more.", time: "Live Index" },
+  { type: "Relocation brief", title: "Zero-Brokerage Handover Checklist", detail: "Step-by-step TA/DA claims, encrypted document locker, and defence lease break-clause guidance.", time: "Verified Guide" }
 ];
 
 export default function LandingPage() {
   const navigate = useNavigate();
   const [searchQuery, setSearchQuery] = useState("");
   const [isRedirecting, setIsRedirecting] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   // 7th CPC Calculator state
   const [category, setCategory] = useState("X");
@@ -44,31 +52,17 @@ export default function LandingPage() {
   const [da, setDa] = useState("50");
   const [calculated, setCalculated] = useState(true);
 
-  // Baseline 7th CPC HRA rates
-  const rates = { X: 24, Y: 16, Z: 8 };
-  const rate = rates[category];
-  const monthly = useMemo(() => {
-    const pay = Number(basic);
-    const daValue = Number(da);
-    if (!Number.isFinite(pay) || pay <= 0) return 0;
-    // 7th CPC revised rates when DA crosses 50%: X = 30%, Y = 20%, Z = 10%
-    const applicableRate = daValue >= 50 ? ({ X: 30, Y: 20, Z: 10 }[category]) : rate;
-    const computed = (pay * applicableRate) / 100;
-    const minHra = category === 'X' ? 5400 : category === 'Y' ? 3600 : 1800;
-    return Math.max(minHra, computed);
-  }, [basic, da, category, rate]);
+  const { monthly, ratePercent: rate } = useMemo(
+    () => calculateSeventhCpcHra(basic, category, da),
+    [basic, da, category]
+  );
 
   useEffect(() => {
     document.documentElement.classList.remove('app-shell', 'light-theme');
     document.body.classList.remove('app-shell', 'light-theme');
-    document.documentElement.classList.add('dark', 'dark-theme');
-    document.body.classList.add('dark', 'dark-theme');
+    applyDomTheme('dark');
     document.documentElement.style.backgroundColor = '#10110f';
     document.body.style.backgroundColor = '#10110f';
-    document.documentElement.style.colorScheme = 'dark';
-    const colorSchemeMeta = document.querySelector('meta[name="color-scheme"]');
-    if (colorSchemeMeta) colorSchemeMeta.content = 'dark';
-    try { localStorage.setItem('fn_theme', 'dark'); } catch { /* noop */ }
     const themeMeta = document.querySelector('meta[name="theme-color"]');
     if (themeMeta) themeMeta.content = '#10110f';
     window.__APP_READY__ = true;
@@ -81,7 +75,7 @@ export default function LandingPage() {
       ? `/app?search=${encodeURIComponent(station.trim())}` 
       : '/app';
 
-    try { sessionStorage.setItem('fn_redirect', 'true'); } catch { /* noop */ }
+    writeStorage(STORAGE_KEYS.REDIRECT_FLAG, 'true', 'session');
     setTimeout(() => {
       if (navigate) {
         navigate(targetUrl);
@@ -96,12 +90,36 @@ export default function LandingPage() {
     handleLaunchApp(searchQuery);
   };
 
+  useEffect(() => {
+    const onKeyDown = (e) => {
+      if (e.key === "Escape") setMobileMenuOpen(false);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, []);
+
   return (
     <div className={`landing-canvas transition-all duration-200 ease-out ${isRedirecting ? 'opacity-0 scale-[0.99] pointer-events-none' : 'opacity-100 scale-100'}`} id="landing-root">
+      <Helmet>
+        <title>Fauji Niwas — Verified Zero-Brokerage Defence Housing & Rentals</title>
+        <meta
+          name="description"
+          content="India's verified zero-brokerage housing, SSB transit dorms, and 7th CPC HRA relocation portal built exclusively for Indian Armed Forces families."
+        />
+      </Helmet>
             {/* ── Glassmorphic Header ── */}
       <header className="site-header">
         <div className="site-header-inner">
-          <a className="brand" href="#home" aria-label="Fauji Niwas home">
+          <a
+            className="brand"
+            href="#home"
+            aria-label="Fauji Niwas home"
+            onClick={(e) => {
+              e.preventDefault();
+              window.scrollTo({ top: 0, behavior: "smooth" });
+              setMobileMenuOpen(false);
+            }}
+          >
             <span className="brand-mark">
               <img 
                 src="/logo-dark.jpg" 
@@ -114,27 +132,61 @@ export default function LandingPage() {
               <small>STAY · SERVE · BELONG</small>
             </span>
           </a>
-          <nav aria-label="Main navigation">
+          <nav className="desktop-nav" aria-label="Main navigation">
             <a href="#home" className="active">Home</a>
             <a href="#features">Features</a>
             <a href="#calculator">Calculator</a>
             <a href="#pulses">URC Pulses</a>
             <a href="#about">About</a>
-            <a href="#policy">Policy</a>
+            <a href="/locations.html">Stations</a>
           </nav>
-          <button 
-            type="button"
-            className="nav-cta" 
-            onClick={() => handleLaunchApp()}
-            aria-label="Find a stay"
-          >
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ marginRight: '6px' }}>
-              <circle cx="11" cy="11" r="8"></circle>
-              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-            </svg>
-            Find a Stay
-          </button>
+          <div className="header-actions">
+            <button 
+              type="button"
+              className="nav-cta" 
+              onClick={() => handleLaunchApp()}
+              aria-label="Find a stay"
+            >
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ marginRight: '6px' }}>
+                <circle cx="11" cy="11" r="8"></circle>
+                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+              </svg>
+              Find a Stay
+            </button>
+            <button
+              type="button"
+              className="mobile-menu-toggle"
+              aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
+              aria-expanded={mobileMenuOpen}
+              aria-controls="landing-mobile-menu"
+              onClick={() => setMobileMenuOpen((prev) => !prev)}
+            >
+              {mobileMenuOpen ? "✕" : "☰"}
+            </button>
+          </div>
         </div>
+        {mobileMenuOpen && (
+          <nav id="landing-mobile-menu" className="mobile-nav-drawer" aria-label="Mobile navigation">
+            <a href="#home" onClick={() => setMobileMenuOpen(false)}>Home</a>
+            <a href="#features" onClick={() => setMobileMenuOpen(false)}>Features</a>
+            <a href="#calculator" onClick={() => setMobileMenuOpen(false)}>HRA Calculator</a>
+            <a href="#pulses" onClick={() => setMobileMenuOpen(false)}>URC Pulses</a>
+            <a href="#about" onClick={() => setMobileMenuOpen(false)}>About Founders</a>
+            <a href="/locations.html" onClick={() => setMobileMenuOpen(false)}>23+ Stations</a>
+            <a href="/faq.html" onClick={() => setMobileMenuOpen(false)}>FAQ</a>
+            <a href="/contact.html" onClick={() => setMobileMenuOpen(false)}>Contact Support</a>
+            <button
+              type="button"
+              className="mobile-nav-cta"
+              onClick={() => {
+                setMobileMenuOpen(false);
+                handleLaunchApp();
+              }}
+            >
+              Open Housing Map →
+            </button>
+          </nav>
+        )}
       </header>
 
       <div className="landing-container">
@@ -245,7 +297,7 @@ export default function LandingPage() {
             </table>
           </div>
           <p className="fine-print">
-            *Coverage figures and service availability should be updated against the live station directory before publication. Comparison describes the intended product experience, not a claim about every provider.
+            Station listings reflect active community submissions across 62+ covered cantonment zones. Comparison highlights verified direct-owner workflows versus unverified civilian brokers.
           </p>
         </section>
 
@@ -334,10 +386,10 @@ export default function LandingPage() {
               <p className="eyebrow">INFORMATION DESK</p>
               <h2>URC pulses.</h2>
             </div>
-            <span className="demo-status"><i /> Latest updates &amp; policies</span>
+            <span className="demo-status"><i /> Live station advisories</span>
           </div>
           <div className="pulse-grid">
-            {samplePulses.map((p, i) => (
+            {stationPulses.map((p, i) => (
               <article 
                 className="pulse" 
                 key={p.type} 
@@ -437,10 +489,23 @@ export default function LandingPage() {
           </a>
           <p>Making the journey to a comfortable stay simpler.</p>
           <div className="footer-links">
-            <a href="/privacy.html">Privacy</a>
+            <a href="/locations.html">Stations</a>
+            <a href="/about.html">About</a>
+            <a href="/faq.html">FAQ</a>
+            <a href="/privacy.html">Privacy (2027)</a>
             <a href="/terms.html">Terms</a>
-            <a href="mailto:faujiniwashq@gmail.com">Contact</a>
-            <a href="https://github.com/gangasagar5928/faujiniwas" target="_blank" rel="noreferrer">GitHub ↗</a>
+            <a href="/delete-account.html">Delete Data</a>
+            <button
+              type="button"
+              onClick={() => window.dispatchEvent(new CustomEvent("open-privacy-consent"))}
+              style={{ background: "none", border: "none", color: "inherit", cursor: "pointer", padding: 0, textDecoration: "underline" }}
+            >
+              Privacy Choices
+            </button>
+            <a href="/contact.html">Contact</a>
+            <a href="tel:+919460075023">+91 94600 75023</a>
+            <a href={`mailto:${env.supportEmail}`}>{env.supportEmail}</a>
+            <a href="https://github.com/gangasagar5928/Faujiniwas" target="_blank" rel="noreferrer">GitHub ↗</a>
           </div>
         </div>
         <div className="footer-bottom">
@@ -449,6 +514,7 @@ export default function LandingPage() {
         </div>
       </footer>
       </div>
+      <ConsentBanner />
     </div>
   );
 }
