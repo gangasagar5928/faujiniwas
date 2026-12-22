@@ -382,6 +382,7 @@ function generateSitemap(cities, targetDir) {
     { loc: `${BASE}/contact`, priority: '0.5', changefreq: 'monthly' },
     { loc: `${BASE}/privacy`, priority: '0.4', changefreq: 'monthly' },
     { loc: `${BASE}/terms`, priority: '0.4', changefreq: 'monthly' },
+    { loc: `${BASE}/delete-account`, priority: '0.4', changefreq: 'monthly' },
     { loc: `${BASE}/security`, priority: '0.4', changefreq: 'monthly' }
   ];
 

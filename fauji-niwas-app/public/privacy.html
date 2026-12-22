@@ -5,13 +5,15 @@
     <meta name="color-scheme" content="light dark">
     <meta name="referrer" content="strict-origin-when-cross-origin">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Privacy Policy — Fauji Niwas</title>
     <meta name="description" content="Privacy Policy for Fauji Niwas. Built secure, direct, and zero-brokerage for Indian Armed Forces families." />
     <link rel="canonical" href="https://faujiniwas.web.app/privacy" />
     <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1" />
     <meta name="bingbot" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1" />
     <meta name="msvalidate.01" content="778CA68065E0BE981FDDBCCB663A3C33" />
     <meta name="author" content="Aman Kumar Singh (Founder), Anurag Kumar Singh (Co-Founder)" />
-    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🔒</text></svg>">
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="alternate icon" type="image/jpeg" href="/logo-light.jpg" />
     
     <!-- Geographic Location Meta Tags (GEO) -->
     <meta name="geo.region" content="IN" />
@@ -240,88 +242,122 @@
     <div class="container">
         <header>
             <h1>Privacy Policy</h1>
-            <p class="subtitle">Last Updated: June 9, 2026</p>
+            <p class="subtitle">Effective January 1, 2027 (Updated December 22, 2026)</p>
         </header>
 
         <main>
             <section class="card">
-                <h2>🛡️ Privacy-First Foundation</h2>
+                <h2>🛡️ Privacy-First Foundation &amp; Google 2027 Standards</h2>
                 <p>
-                    Fauji Niwas is designed from the ground up to respect the privacy of India's Armed Forces. 
-                    Unlike commercial housing portals, we do not track browsing patterns, sell personal data to advertisers, 
-                    or share telephone records with commercial brokers.
+                    Fauji Niwas is designed from the ground up to protect the privacy and operational security of India&apos;s Armed Forces families.
+                    We do not deploy behavioral ad trackers, sell personal data, personalize ads from private user content, or share telephone records with commercial brokers.
+                    This policy incorporates Google&apos;s 2027 Privacy, User Consent, Google Maps, Firebase, and Android Data Safety requirements alongside India&apos;s Digital Personal Data Protection (DPDP) Act, 2023.
                 </p>
             </section>
 
             <section class="card">
-                <h2>📊 Data We Collect & Processing Purposes</h2>
+                <h2>📊 Data We Collect, Permissions &amp; Processing Purposes</h2>
                 <ul>
-                    <li><strong>Phone Number (OTP Authentication):</strong> Used solely to authenticate your session, prevent fraud, and verify defence community affiliation.</li>
-                    <li><strong>Listings & Housing Data:</strong> Property descriptions, rent amounts, photos, and approximate area coordinates. Uploaded photos are stripped of EXIF metadata (camera model, GPS precision) client-side before storage to maintain military operational security (OPSEC).</li>
-                    <li><strong>Encrypted Military ID Verifications:</strong> Official service cards and proofs uploaded for verification are encrypted client-side using hybrid AES-256 and RSA-2048 keys. Only designated administrators can decrypt and review these files during verification.</li>
-                    <li><strong>Peer-to-Peer Encrypted Chats:</strong> Chat messages are end-to-end encrypted on device using the Web Crypto API. Plaintext messages are never stored on central application databases.</li>
-                    <li><strong>Local Vault Documents (ECHS):</strong> Health cards and personal records in the health vault remain encrypted inside your device's browser IndexedDB and are never uploaded to remote servers.</li>
+                    <li><strong>Authentication Data (Phone OTP / Email / Google Sign-In):</strong> Used solely to authenticate your session, prevent spam, and verify defence community affiliation. We do <strong>not</strong> use call-log permissions (<code>READ_CALL_LOG</code>) or harvest your address book (<code>READ_CONTACTS</code>).</li>
+                    <li><strong>Listings &amp; EXIF-Sanitized Media:</strong> Property descriptions, rent amounts, photos, and approximate station coordinates. Uploaded photos are stripped of EXIF metadata (camera model, GPS precision) client-side before upload to protect military OPSEC.</li>
+                    <li><strong>User-Triggered Coarse &amp; Map Location (Jan 2027 Scoped Model):</strong> Geolocation (<code>ACCESS_FINE_LOCATION</code> / browser Geolocation API or optional IP lookup fallback) is strictly foreground and user-initiated for centering station maps or opening external directions. Continuous background tracking is never performed.</li>
+                    <li><strong>Encrypted Military ID Verifications:</strong> Verification files are encrypted client-side using hybrid AES-256-GCM and RSA-2048 keys before upload. Only authorized station moderators can decrypt and audit files during verification, after which blobs are purged.</li>
+                    <li><strong>End-to-End Encrypted Chats &amp; Local ECHS Vault:</strong> Peer chats use client-side Web Crypto ECDH/AES-GCM keys, and ECHS health records stay exclusively inside browser IndexedDB without remote upload.</li>
                 </ul>
             </section>
 
             <section class="card">
-                <h2>🇮🇳 Digital Personal Data Protection (DPDP) Act 2023 Compliance</h2>
+                <h2>🤖 No Ad Personalization, No Inbox Access &amp; On-Device AI</h2>
+                <ul>
+                    <li><strong>Consent Mode v2 Advertising Signals Permanently Denied:</strong> Fauji Niwas runs zero third-party ad networks and explicitly defaults <code>ad_storage</code>, <code>ad_user_data</code>, and <code>ad_personalization</code> to <code>denied</code>.</li>
+                    <li><strong>Zero External Inbox / Drive / Photo Access:</strong> We never request scopes for Gmail, Google Drive, or Google Photos and never connect user communications to personal-intelligence ad targeting.</li>
+                    <li><strong>Local Heuristic Insights Only:</strong> Neighborhood &amp; HRA arbitrage insights are computed locally inside your browser using public facility distances—no private messages, phone numbers, or verification uploads are sent to external generative AI training models.</li>
+                </ul>
+            </section>
+
+            <section class="card">
+                <h2>🇮🇳 Digital Personal Data Protection (DPDP) Act 2023 &amp; Global Rights</h2>
                 <p>
-                    Fauji Niwas acts as a Data Fiduciary under India's Digital Personal Data Protection Act, 2023. As a Data Principal, you are entitled to:
+                    Fauji Niwas acts as a Data Fiduciary under India&apos;s DPDP Act, 2023 and extends equivalent notice and consent transparency to users worldwide (including EEA, UK, and Switzerland under Google&apos;s User Consent Policy):
                 </p>
                 <ul>
-                    <li><strong>Right to Access & Summary:</strong> Request a summary of personal data being processed.</li>
-                    <li><strong>Right to Correction & Erasure:</strong> Modify inaccurate profile data or request complete erasure of your account, listings, and verification records.</li>
-                    <li><strong>Right of Grievance Redressal:</strong> Direct access to our designated Grievance Officer for privacy concerns or complaints.</li>
-                    <li><strong>Right to Nominate:</strong> Nominate another individual to exercise data rights in the event of death or incapacity.</li>
+                    <li><strong>Right to Access &amp; Summary:</strong> Request a summary of personal data processed about your account.</li>
+                    <li><strong>Right to Correction &amp; Granular Consent Withdrawal:</strong> Modify your profile or update consent preferences anytime using the controls below.</li>
+                    <li><strong>Right to Erasure (In-App &amp; Web URL):</strong> Delete your account instantaneously via <em>Profile → Security → Danger Zone</em> or use our dedicated <a href="/delete-account" style="color: var(--accent); font-weight: 600;">Account &amp; Data Deletion Portal</a>.</li>
+                    <li><strong>Right of Grievance Redressal &amp; Nomination:</strong> Direct escalation to our Grievance Officer and the right to nominate a representative under Section 14 of the DPDP Act.</li>
                 </ul>
             </section>
 
             <section class="card">
-                <h2>⏳ Data Retention & Deletion Policy</h2>
+                <h2>🍪 Consent Controls, Cookies &amp; Local Storage (2027)</h2>
                 <p>
-                    We retain personal data only as long as necessary to fulfill service purposes or comply with statutory requirements:
+                    Fauji Niwas stores essential preferences locally (theme, font size, senior accessibility mode, wishlist, and encryption keys). Optional third-party helpers (coarse IP lookup and Google Translate) respect your consent record in <code>fn_privacy_consent</code>.
+                </p>
+                <div id="privacy-controls" style="background: var(--accent-bg); border: 1px solid var(--border); border-radius: 12px; padding: 14px; font-size: 13px;">
+                    <label style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;cursor:pointer;">
+                        <span><strong>Optional Coarse IP Location Fallback</strong> (skip silent IP lookup when unchecked)</span>
+                        <input type="checkbox" id="pref-loc" checked />
+                    </label>
+                    <label style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;cursor:pointer;">
+                        <span><strong>Optional Google Translate Widget</strong> (loads external Google Translate scripts only when enabled)</span>
+                        <input type="checkbox" id="pref-lang" />
+                    </label>
+                    <button type="button" id="save-privacy-btn" style="background: var(--accent); color: #fff; border: none; border-radius: 999px; padding: 8px 16px; font-weight: 700; font-size: 12px; cursor: pointer;">
+                        Save Privacy Preferences
+                    </button>
+                    <span id="privacy-save-status" style="margin-left:10px;font-size:12px;font-weight:600;color:var(--accent);"></span>
+                </div>
+            </section>
+
+            <section class="card">
+                <h2>⏳ Data Retention &amp; Deletion Policy</h2>
+                <p>
+                    We retain personal data only as long as necessary to fulfill housing discovery purposes or comply with statutory requirements:
                 </p>
                 <ul>
-                    <li><strong>Active Accounts:</strong> Account profile and published listings are maintained while your account remains active.</li>
-                    <li><strong>Verification Blobs:</strong> Encrypted verification images are purged once verification checks are complete.</li>
-                    <li><strong>Right to Erasure Process:</strong> You may submit an erasure request directly through your profile settings or by emailing <a href="mailto:faujiniwashq@gmail.com" style="color: var(--accent); font-weight: 600;">faujiniwashq@gmail.com</a>. Upon receipt, all associated personal database records will be permanently purged within 7 business days.</li>
+                    <li><strong>Active Accounts:</strong> Account profile and published listings remain available while your account is active.</li>
+                    <li><strong>Verification Blobs:</strong> Encrypted verification images are deleted once manual verification review finishes.</li>
+                    <li><strong>Permanent Purge SLA:</strong> Self-service deletion in-app executes immediately; off-app erasure requests submitted via <a href="/delete-account" style="color: var(--accent); font-weight: 600;">/delete-account</a> or <a href="mailto:faujiniwashq@gmail.com" style="color: var(--accent); font-weight: 600;">faujiniwashq@gmail.com</a> are purged within <strong>7 business days</strong>.</li>
                 </ul>
             </section>
 
             <section class="card">
-                <h2>☁️ Third-Party Data Processors</h2>
+                <h2>☁️ Third-Party Processors, Google SDKs &amp; Data Transfers</h2>
                 <p>
-                    To provide hosting, authentication, and secure storage, Fauji Niwas engages the following verified cloud infrastructure providers:
+                    To operate securely and reliably, Fauji Niwas integrates the following infrastructure and API providers, each handling only the minimum scope required for their function:
                 </p>
                 <ul>
-                    <li><strong>Google Cloud Platform / Firebase (Alphabet Inc.):</strong> Cloud hosting, encrypted database (Firestore), Firebase Authentication, and storage bucket services located in data centers within the Republic of India (Asia-South1 / Mumbai region).</li>
-                    <li><strong>OpenStreetMap / Nominatim:</strong> Public reverse-geocoding for cantonment proximity mapping (non-identifiable area strings only).</li>
+                    <li><strong>Google Cloud / Firebase (Alphabet Inc.):</strong> Firebase Authentication (Phone OTP, Email, minimal Google OAuth profile/email), Cloud Firestore, Firebase Storage, Firebase App Check, and Firebase Hosting in India (<code>asia-south1</code> Mumbai). Google processes data in accordance with Google Cloud / Firebase Data Processing Terms.</li>
+                    <li><strong>Google Maps Platform (Map Tiles &amp; Directions):</strong> Map tiles and user-initiated &quot;Directions&quot; links open or render Google Maps subject to the <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer" style="color: var(--accent);">Google Privacy Policy</a>.</li>
+                    <li><strong>Google Translate Widget (Opt-In):</strong> Loaded only if you enable translation or select a regional language inside Accessibility Settings.</li>
+                    <li><strong>OpenStreetMap / Nominatim &amp; IP Geolocation (<code>ipapi.co</code>):</strong> Public geocoding of listing area strings and optional coarse IP city fallback (no personal identifiers sent).</li>
                 </ul>
             </section>
 
             <section class="card">
-                <h2>⚖️ Grievance Redressal Officer (IT Rules & DPDP Act)</h2>
+                <h2>⚖️ Developer Transparency (March 2027) &amp; Grievance Redressal Officer</h2>
                 <p>
-                    In accordance with the Information Technology (Intermediary Guidelines and Digital Media Ethics Code) Rules, 2021 and the Digital Personal Data Protection Act, 2023, the details of the designated Grievance Officer are:
+                    In accordance with Google Play&apos;s 2027 Developer Transparency Policy (Non-Trader Community Platform), India&apos;s IT Rules 2021, and the DPDP Act 2023, operator and Grievance Officer details are published below:
                 </p>
                 <div style="background: var(--accent-bg); border: 1px solid var(--border); border-radius: 12px; padding: 16px; font-size: 13px; margin-top: 12px;">
-                    <p style="margin-bottom: 6px;"><strong>Name:</strong> Aman Kumar Singh</p>
-                    <p style="margin-bottom: 6px;"><strong>Designation:</strong> Grievance Redressal Officer & Founder</p>
-                    <p style="margin-bottom: 6px;"><strong>Email:</strong> <a href="mailto:faujiniwashq@gmail.com" style="color: var(--accent); font-weight: 600;">faujiniwashq@gmail.com</a></p>
-                    <p style="margin-bottom: 6px;"><strong>Location:</strong> India</p>
-                    <p style="margin-bottom: 0;"><strong>SLA:</strong> Grievance acknowledgement within <strong>24 hours</strong>; resolution within <strong>15 days</strong>.</p>
+                    <p style="margin-bottom: 6px;"><strong>Operator / Grievance Officer:</strong> Aman Kumar Singh (Founder, Independent Non-Commercial Community Project)</p>
+                    <p style="margin-bottom: 6px;"><strong>Support &amp; Privacy Email:</strong> <a href="mailto:faujiniwashq@gmail.com" style="color: var(--accent); font-weight: 600;">faujiniwashq@gmail.com</a></p>
+                    <p style="margin-bottom: 6px;"><strong>Helpline Phone:</strong> <a href="tel:+919460075023" style="color: var(--accent); font-weight: 600;">+91 94600 75023</a></p>
+                    <p style="margin-bottom: 6px;"><strong>Jurisdiction:</strong> Republic of India</p>
+                    <p style="margin-bottom: 0;"><strong>Response SLA:</strong> Acknowledgement within <strong>24 hours</strong>; resolution within <strong>15 days</strong>.</p>
                 </div>
             </section>
         </main>
 
         <footer>
-            <div class="footer-logo">🪖 FAUJI NIWAS</div>
+            <a href="/" class="footer-logo" style="display:inline-block;text-decoration:none;color:inherit;">🪖 FAUJI NIWAS</a>
             <div class="footer-legal-bar">
                 <a href="/about">About Founders</a>
                 <a href="/privacy">Privacy Policy</a>
                 <a href="/terms">Terms of Service</a>
-                <a href="mailto:faujiniwashq@gmail.com">Contact Support</a>
+                <a href="/delete-account">Delete Account</a>
+                <a href="/security">Security</a>
+                <a href="/contact">Contact Support</a>
             </div>
 
             <!-- Popular Cities SEO Links -->
@@ -337,10 +373,44 @@
                 <a href="/coimbatore">Coimbatore Cantt</a> •
                 <a href="/bangalore">Bangalore Cantt</a>
             </div>
-            <p style="font-size: 11px; color: var(--text-muted); margin-top: 16px;">© 2026 Fauji Niwas · Built secure and direct for defence personnel families · Made in India 🇮🇳</p>
+            <p style="font-size: 11px; color: var(--text-muted); margin-top: 16px;">© 2027 Fauji Niwas · Built secure and direct for defence personnel families · Made in India 🇮🇳</p>
         </footer>
     </div>
 
+    <script>
+      (function () {
+        var KEY = 'fn_privacy_consent';
+        var locBox = document.getElementById('pref-loc');
+        var langBox = document.getElementById('pref-lang');
+        var saveBtn = document.getElementById('save-privacy-btn');
+        var statusEl = document.getElementById('privacy-save-status');
+        try {
+          var existing = JSON.parse(localStorage.getItem(KEY) || '{}');
+          if (locBox && typeof existing.locationLookup === 'boolean') locBox.checked = existing.locationLookup;
+          if (langBox && typeof existing.translationWidget === 'boolean') langBox.checked = existing.translationWidget;
+        } catch (e) {}
+        if (saveBtn) {
+          saveBtn.addEventListener('click', function () {
+            var next = {
+              version: '2027.1',
+              decided: true,
+              essential: true,
+              locationLookup: Boolean(locBox && locBox.checked),
+              translationWidget: Boolean(langBox && langBox.checked),
+              analytics: false,
+              adsPersonalization: false,
+              updatedAt: new Date().toISOString()
+            };
+            try {
+              localStorage.setItem(KEY, JSON.stringify(next));
+              if (statusEl) statusEl.textContent = 'Preferences saved.';
+            } catch (e) {
+              if (statusEl) statusEl.textContent = 'Unable to save in private storage.';
+            }
+          });
+        }
+      })();
+    </script>
     <!-- Theme Sync Hook -->
     <script>
       (function () {
