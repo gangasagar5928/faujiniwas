@@ -62,14 +62,24 @@ Over **1.4 million active Indian Armed Forces personnel** and their families rel
 
 ```text
 Faujiniwas/
+├── docs/                        # 📘 Platform Architecture & Security Guides
 ├── fauji-niwas-app/             # 🌐 React 19 + Vite Web Application
 │   ├── public/                  # SEO landing templates, static assets & icons
 │   ├── src/
-│   │   ├── components/          # Bento dashboard, Modals, Leaflet Map engine
-│   │   ├── hooks/               # Auth, Geo-location, and Firestore hooks
-│   │   ├── App.jsx              # Core React entry and state router
-│   │   └── index.css            # Responsive styles & design system
-│   └── package.json             # Web dependencies (React, Leaflet, Framer Motion)
+│   │   ├── config/              # Validated env config, constants & Firebase singleton
+│   │   ├── data/                # Split cantonment, dorm, school/hospital & listing data
+│   │   ├── store/               # Zustand state slices (auth, ui, filter, user)
+│   │   ├── services/
+│   │   │   ├── api/             # Scalable Firebase & HTTP APIs + AppError normalization
+│   │   │   ├── domain/          # Pure business logic (HRA, geo, filtering, relocation)
+│   │   │   └── security/        # E2EE, AES document locker, sanitization & rate limiting
+│   │   ├── hooks/               # Auth, E2EE, listings & async action hooks
+│   │   ├── components/          # Modular UI primitives, layout, listings, map & modals
+│   │   ├── pages/               # Route entry views (LandingPage, AdminPage)
+│   │   ├── utils/               # Logger, storage, formatting, validation, theme, TTS
+│   │   └── styles/              # Tailwind & landing stylesheets
+│   ├── tests/                   # Node native unit test suite (`npm test`)
+│   └── package.json             # Web dependencies & scripts (`dev`, `build`, `lint`, `test`)
 │
 ├── android-app/                 # 📱 Native Android Application (Kotlin + Compose)
 │   ├── app/src/main/java/       # Kotlin glass design system, screens & ViewModels
