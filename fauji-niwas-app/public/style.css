@@ -189,3 +189,22 @@ p, .contact-details p {
 .contact-details a:hover {
     text-decoration: underline;
 }
+
+html, body {
+    max-width: 100%;
+    overflow-x: hidden;
+}
+
+.contact-details a, .contact-value {
+    overflow-wrap: anywhere;
+}
+
+@media (max-width: 640px) {
+    body { padding: 20px 12px; }
+    .container { padding: 0 4px; }
+    .logo { font-size: 26px; }
+    h1 { font-size: 1.85rem; }
+    h2 { font-size: 1.3rem; }
+    .card { padding: 18px; }
+    .contact-method { gap: 12px; }
+}

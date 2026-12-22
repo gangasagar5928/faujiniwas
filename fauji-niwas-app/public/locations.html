@@ -42,7 +42,8 @@
   }
   </script>
 
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🪖</text></svg>">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="alternate icon" type="image/jpeg" href="/logo-light.jpg" />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Outfit:wght@500;700;800;900&display=swap" rel="stylesheet">
@@ -59,13 +60,27 @@
       --radius-lg: 20px;
     }
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { max-width: 100%; overflow-x: hidden; }
     body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--text); -webkit-font-smoothing: antialiased; }
     
-    .nav { display: flex; justify-content: space-between; align-items: center; padding: 1.25rem 2rem; max-width: 1200px; margin: 0 auto; }
+    .nav { display: flex; justify-content: space-between; align-items: center; padding: 1.25rem 2rem; max-width: 1200px; margin: 0 auto; position: relative; }
     .brand { font-family: 'Outfit', sans-serif; font-size: 1.4rem; font-weight: 900; color: var(--text); text-decoration: none; display: flex; align-items: center; gap: 8px; }
     .brand-tag { background: var(--accent); color: white; font-size: 0.7rem; padding: 2px 8px; border-radius: 99px; }
     .nav-links { display: flex; gap: 20px; align-items: center; }
     .nav-links a { text-decoration: none; color: var(--text); font-weight: 600; font-size: 0.95rem; }
+    .mob-toggle { display: none; background: #fff; border: 1px solid var(--border); border-radius: 10px; padding: 8px 12px; font-weight: 700; cursor: pointer; min-height: 40px; }
+    .mob-drawer { display: none; }
+    @media (max-width: 768px) {
+      .nav { padding: 1rem; }
+      .nav-links { display: none; }
+      .mob-toggle { display: inline-flex; align-items: center; gap: 6px; }
+      .mob-drawer.open { display: flex; flex-direction: column; gap: 10px; background: #fff; border: 1px solid var(--border); border-radius: 16px; margin: 0 1rem 1rem; padding: 14px; box-shadow: 0 12px 30px rgba(15,23,42,0.08); }
+      .mob-drawer a { text-decoration: none; color: var(--text); font-weight: 700; font-size: 0.95rem; padding: 8px 10px; border-radius: 10px; }
+      .hero { padding: 0 1rem; }
+      .hero h1 { font-size: 1.85rem; }
+      .grid { padding: 0 1rem; grid-template-columns: 1fr; }
+      footer { padding: 2rem 1rem; }
+    }
 
     .hero { max-width: 1200px; margin: 2rem auto; padding: 0 2rem; text-align: center; }
     .hero h1 { font-family: 'Outfit', sans-serif; font-size: 2.5rem; font-weight: 900; color: var(--text); margin-bottom: 0.75rem; }
@@ -88,14 +103,24 @@
 
   <nav class="nav">
     <a href="/" class="brand">🪖 FaujiNiwas <span class="brand-tag">Verified</span></a>
+    <button type="button" class="mob-toggle" aria-expanded="false" aria-controls="locations-mob-drawer" onclick="var d=document.getElementById('locations-mob-drawer');var open=d.classList.toggle('open');this.setAttribute('aria-expanded',String(open));">☰ Menu</button>
     <div class="nav-links">
       <a href="/">Home</a>
       <a href="/locations">Posting Stations</a>
       <a href="/about">About Us</a>
       <a href="/faq">FAQ</a>
+      <a href="/contact">Contact</a>
       <a href="/app" style="background: var(--accent); color: white; padding: 8px 16px; border-radius: 99px;">Open App →</a>
     </div>
   </nav>
+  <div id="locations-mob-drawer" class="mob-drawer">
+    <a href="/">Home</a>
+    <a href="/locations">Posting Stations</a>
+    <a href="/about">About Us</a>
+    <a href="/faq">FAQ</a>
+    <a href="/contact">Contact</a>
+    <a href="/app" style="background: var(--accent); color: white; text-align:center;">Open App →</a>
+  </div>
 
   <section class="hero">
     <h1>Defence Posting Stations & Cantonments</h1>
@@ -246,13 +271,16 @@
   <footer>
     <div class="footer-inner">
       <div>© 2026 Fauji Niwas · Founded by Aman Kumar Singh</div>
-      <div style="display:flex; gap: 16px;">
+      <div style="display:flex; flex-wrap:wrap; gap: 16px;">
         <a href="/">Home</a>
         <a href="/about">About</a>
         <a href="/faq">FAQ</a>
         <a href="/privacy">Privacy</a>
         <a href="/terms">Terms</a>
         <a href="/security">Security</a>
+        <a href="/contact">Contact</a>
+        <a href="tel:+919460075023">+91 94600 75023</a>
+        <a href="mailto:faujiniwashq@gmail.com">faujiniwashq@gmail.com</a>
       </div>
     </div>
   </footer>
