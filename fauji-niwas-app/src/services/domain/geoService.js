@@ -80,3 +80,36 @@ export function findNearestFacility(facilitySource, lat, lng) {
 
   return nearest;
 }
+
+/**
+ * Builds a shareable Google Maps directions URL (`origin` -> `destination`).
+ *
+ * @param {[number, number] | null} originLatLng
+ * @param {[number, number] | null} destLatLng
+ * @returns {string}
+ */
+export function buildGoogleMapsDirUrl(originLatLng, destLatLng) {
+  const dest = destLatLng ? toValidLatLng(destLatLng[0], destLatLng[1]) : null;
+  if (!dest) return '#';
+  const origin = originLatLng ? toValidLatLng(originLatLng[0], originLatLng[1]) : null;
+  const originParam = origin ? `&origin=${origin[0]},${origin[1]}` : '';
+  return `https://www.google.com/maps/dir/?api=1${originParam}&destination=${dest[0]},${dest[1]}&travelmode=driving`;
+}
+
+/**
+ * Builds an embeddable Google Maps iframe URL rendering driving route & distance
+ * between `originLatLng` (`saddr`) and `destLatLng` (`daddr`).
+ *
+ * @param {[number, number] | null} originLatLng
+ * @param {[number, number] | null} destLatLng
+ * @returns {string | null}
+ */
+export function buildGoogleMapsEmbedUrl(originLatLng, destLatLng) {
+  const dest = destLatLng ? toValidLatLng(destLatLng[0], destLatLng[1]) : null;
+  if (!dest) return null;
+  const origin = originLatLng ? toValidLatLng(originLatLng[0], originLatLng[1]) : null;
+  if (origin && (origin[0] !== dest[0] || origin[1] !== dest[1])) {
+    return `https://www.google.com/maps?saddr=${origin[0]},${origin[1]}&daddr=${dest[0]},${dest[1]}&output=embed`;
+  }
+  return `https://www.google.com/maps?q=${dest[0]},${dest[1]}&z=15&output=embed`;
+}

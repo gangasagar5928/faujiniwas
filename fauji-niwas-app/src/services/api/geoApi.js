@@ -5,8 +5,11 @@
  * configured endpoints in `env.maps`.
  */
 import { env, DEFAULT_COORDS, INDIA_BOUNDS } from '../../config/index.js';
+import { toValidLatLng } from '../domain/geoService.js';
 import { fetchJson } from './apiClient.js';
 import { logger } from '../../utils/logger.js';
+
+const routeCache = new Map();
 
 /**
  * Validates that coordinates fall inside Indian territory bounds.
@@ -69,6 +72,43 @@ export async function detectIpLocation() {
     }
   } catch (err) {
     logger.warn('GeoApi', 'IP geolocation failed', err);
+  }
+  return null;
+}
+
+/**
+ * Fetches real driving distance, duration, and road polyline coordinates from OSRM.
+ * Results are memoized per coordinate pair and return `null` on offline/timeout failures.
+ *
+ * @param {[number, number] | null} fromLatLng
+ * @param {[number, number] | null} toLatLng
+ * @returns {Promise<{ distanceKm: string, durationMins: number, coordinates: [number, number][] } | null>}
+ */
+export async function fetchDrivingRoute(fromLatLng, toLatLng) {
+  const from = fromLatLng ? toValidLatLng(fromLatLng[0], fromLatLng[1]) : null;
+  const to = toLatLng ? toValidLatLng(toLatLng[0], toLatLng[1]) : null;
+  if (!from || !to) return null;
+
+  const key = `${from[0].toFixed(5)},${from[1].toFixed(5)}->${to[0].toFixed(5)},${to[1].toFixed(5)}`;
+  if (routeCache.has(key)) return routeCache.get(key);
+
+  try {
+    const url = `https://router.project-osrm.org/route/v1/driving/${from[1]},${from[0]};${to[1]},${to[0]}?overview=full&geometries=geojson`;
+    const data = await fetchJson(url, { timeoutMs: 5000 });
+    const route = data?.routes?.[0];
+    const coords = route?.geometry?.coordinates;
+    if (route && Array.isArray(coords) && coords.length >= 2) {
+      const result = {
+        distanceKm: (Number(route.distance) / 1000).toFixed(1),
+        durationMins: Math.max(1, Math.round(Number(route.duration) / 60)),
+        coordinates: coords.map(([lng, lat]) => [lat, lng]),
+      };
+      if (routeCache.size > 100) routeCache.clear();
+      routeCache.set(key, result);
+      return result;
+    }
+  } catch (err) {
+    logger.warn('GeoApi', 'Driving route lookup unavailable, using geodesic fallback', err);
   }
   return null;
 }
