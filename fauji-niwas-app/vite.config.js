@@ -33,6 +33,9 @@ export default defineConfig({
           '**/assets/hero_tactical_bg.png',
         ],
         maximumFileSizeToCacheInBytes: 3000000,
+        cleanupOutdatedCaches: true,
+        skipWaiting: true,
+        clientsClaim: true,
         navigateFallbackDenylist: [/^\/.*\.html$/, /^\/app/]
       },
       manifest: false, // We already have a manifest in public/manifest.json
