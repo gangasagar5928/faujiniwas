@@ -1,7 +1,12 @@
 import { useState, useMemo } from 'react';
+import L from 'leaflet';
 import { MapContainer, TileLayer, Marker, Popup } from 'react-leaflet';
 import MarkerClusterGroup from 'react-leaflet-cluster';
 import 'leaflet/dist/leaflet.css';
+
+if (typeof window !== 'undefined' && !window.L) {
+  window.L = L;
+}
 import { DEFAULT_COORDS, STORAGE_KEYS } from '../../config/constants';
 import { useFilterStore, getFilteredListings } from '../../store/filterStore';
 import { useUiStore } from '../../store/uiStore';

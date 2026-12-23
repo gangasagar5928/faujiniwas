@@ -12,8 +12,27 @@ export default defineConfig({
       registerType: 'autoUpdate',
       injectRegister: null,
       workbox: {
-        globPatterns: ['**/*.{js,css,html,ico,png,svg,webp,woff2}'],
-        maximumFileSizeToCacheInBytes: 4000000,
+        globPatterns: [
+          'assets/**/*.{js,css,svg,png,webp,woff2}',
+          'index.html',
+          'app.html',
+          'favicon.svg',
+          'manifest.json',
+          'aman.webp',
+          'anurag.webp',
+          'images/*.webp',
+          'logo-light.jpg',
+          'logo-dark.jpg',
+        ],
+        globIgnores: [
+          '**/city-seo-template.html',
+          '**/home.html',
+          '**/security-scanner.html',
+          '**/pitch_data.js',
+          '**/assets/app_mockup.png',
+          '**/assets/hero_tactical_bg.png',
+        ],
+        maximumFileSizeToCacheInBytes: 3000000,
         navigateFallbackDenylist: [/^\/.*\.html$/, /^\/app/]
       },
       manifest: false, // We already have a manifest in public/manifest.json
@@ -46,6 +65,9 @@ export default defineConfig({
 
       output: {
         manualChunks(id) {
+          if (id.includes('src/data/pitchListings')) {
+            return 'pitch-data';
+          }
           if (id.includes('node_modules/leaflet') || id.includes('node_modules/react-leaflet') || id.includes('react-leaflet-cluster')) {
             return 'leaflet';
           }
@@ -63,6 +85,18 @@ export default defineConfig({
           }
           if (id.includes('node_modules/react-router-dom') || id.includes('node_modules/@remix-run') || id.includes('node_modules/react-router')) {
             return 'router';
+          }
+          if (id.includes('node_modules/lucide-react')) {
+            return 'icons';
+          }
+          if (id.includes('node_modules/dompurify')) {
+            return 'sanitizer';
+          }
+          if (id.includes('node_modules/jspdf') || id.includes('node_modules/html2canvas')) {
+            return 'pdf-export';
+          }
+          if (id.includes('node_modules/tesseract.js') || id.includes('node_modules/@vladmandic/face-api')) {
+            return 'ocr-ml';
           }
         },
       },

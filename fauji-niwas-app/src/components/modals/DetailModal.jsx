@@ -7,7 +7,7 @@ import { useFilterStore } from '../../store/filterStore';
 import { useUserStore } from '../../store/userStore';
 import { useUiStore } from '../../store/uiStore';
 import { useAuth } from '../../hooks/useAuth';
-import { ARMY_SCHOOLS, MILITARY_HOSPITALS, CANTEENS, SSB_DORMS, PITCH_LISTINGS } from '../../data';
+import { ARMY_SCHOOLS, MILITARY_HOSPITALS, CANTEENS, SSB_DORMS } from '../../data';
 import { subscribeListingReviews, addListingReview, normalizeError } from '../../services/api';
 import {
   evaluateHraArbitrage,
@@ -41,6 +41,7 @@ export default function DetailModal({ id, onClose }) {
   const [revText, setRevText] = useState('');
   const [submittingRev, setSubmittingRev] = useState(false);
   const [showPremiumModal, setShowPremiumModal] = useState(false);
+  const [fallbackPitch, setFallbackPitch] = useState(null);
 
   const addSeen = useUserStore((s) => s.addSeen);
   const addContacted = useUserStore((s) => s.addContacted);
@@ -51,8 +52,27 @@ export default function DetailModal({ id, onClose }) {
   const isComparing = comparison.includes(id);
   const currentListing =
     (listings || []).find((l) => l.id === id) ||
-    (PITCH_LISTINGS || []).find((p) => p.id === id) ||
-    (SSB_DORMS || []).find((d) => d.id === id);
+    (SSB_DORMS || []).find((d) => d.id === id) ||
+    (fallbackPitch?.id === id ? fallbackPitch : null);
+
+  useEffect(() => {
+    const existsInMemory =
+      (listings || []).some((l) => l.id === id) ||
+      (SSB_DORMS || []).some((d) => d.id === id);
+    if (!id || existsInMemory) return;
+
+    let cancelled = false;
+    import('../../data/pitchListings.js')
+      .then((mod) => {
+        if (cancelled) return;
+        const hit = (mod.PITCH_LISTINGS || []).find((p) => p.id === id) || null;
+        if (hit) setFallbackPitch(hit);
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [id, listings]);
 
   const isMarketItem =
     currentListing?._collection === 'market' ||

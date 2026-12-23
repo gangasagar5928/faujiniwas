@@ -8,8 +8,8 @@ import { logger } from './utils/logger';
 import { UnifiedBentoDashboard } from './components/layout';
 import { Loader, Toast, ErrorBoundary, ConsentBanner } from './components/common';
 import { SessionGuard } from './components/auth';
-import AccessibilityModal from './components/modals/AccessibilityModal';
-import DetailModal from './components/modals/DetailModal';
+const DetailModal = lazy(() => import('./components/modals/DetailModal'));
+const AccessibilityModal = lazy(() => import('./components/modals/AccessibilityModal'));
 
 const PostModal = lazy(() => import('./components/modals/PostModal'));
 const ProfileModal = lazy(() => import('./components/modals/ProfileModal'));
@@ -180,7 +180,9 @@ export default function App() {
             <Suspense fallback={null}>
               {openModal === 'relocation' && <RelocationModal onClose={closeAll} />}
             </Suspense>
-            {openModal === 'accessibility' && <AccessibilityModal onClose={closeAll} />}
+            <Suspense fallback={null}>
+              {openModal === 'accessibility' && <AccessibilityModal onClose={closeAll} />}
+            </Suspense>
             <Suspense fallback={null}>
               {openModal === 'ai' && <AiHelperModal onClose={closeAll} />}
             </Suspense>

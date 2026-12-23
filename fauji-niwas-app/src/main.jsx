@@ -1,23 +1,20 @@
-import React from 'react';
-import ReactDOM from 'react-dom/client';
-import L from 'leaflet';
+/* eslint-disable react-refresh/only-export-components */
+import React, { Suspense, lazy } from 'react';
+import { createRoot } from 'react-dom/client';
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import { HelmetProvider } from 'react-helmet-async';
 import { env, ROUTES, STORAGE_KEYS } from './config';
 import { readStorage, writeStorage } from './utils/storage';
 import { logger } from './utils/logger';
 import { ErrorBoundary } from './components/common';
-import App from './App';
-import LandingPage from './pages/LandingPage';
-import AdminPage from './pages/AdminPage';
-import NotFoundPage from './pages/NotFoundPage';
 import './styles/index.css';
 
-if (typeof window !== 'undefined' && !window.L) {
-  window.L = L;
-}
+const App = lazy(() => import('./App'));
+const LandingPage = lazy(() => import('./pages/LandingPage'));
+const AdminPage = lazy(() => import('./pages/AdminPage'));
+const NotFoundPage = lazy(() => import('./pages/NotFoundPage'));
 
-ReactDOM.createRoot(document.getElementById('root')).render(
+createRoot(document.getElementById('root')).render(
   <React.StrictMode>
     <HelmetProvider>
       <ErrorBoundary
@@ -26,13 +23,15 @@ ReactDOM.createRoot(document.getElementById('root')).render(
         actionLabel="Reload App"
       >
         <BrowserRouter>
-          <Routes>
-            <Route path={ROUTES.HOME} element={<LandingPage />} />
-            <Route path={ROUTES.APP} element={<App />} />
-            <Route path="/app.html" element={<App />} />
-            <Route path={ROUTES.ADMIN} element={<AdminPage />} />
-            <Route path="*" element={<NotFoundPage />} />
-          </Routes>
+          <Suspense fallback={null}>
+            <Routes>
+              <Route path={ROUTES.HOME} element={<LandingPage />} />
+              <Route path={ROUTES.APP} element={<App />} />
+              <Route path="/app.html" element={<App />} />
+              <Route path={ROUTES.ADMIN} element={<AdminPage />} />
+              <Route path="*" element={<NotFoundPage />} />
+            </Routes>
+          </Suspense>
         </BrowserRouter>
       </ErrorBoundary>
     </HelmetProvider>

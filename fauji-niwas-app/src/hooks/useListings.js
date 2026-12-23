@@ -8,7 +8,22 @@ import { useEffect } from 'react';
 import { COLLECTIONS } from '../config/constants';
 import { subscribeListingsCollection } from '../services/api';
 import { useFilterStore } from '../store/filterStore';
-import { PITCH_LISTINGS } from '../data';
+
+let cachedPitchListings = null;
+let pitchLoadPromise = null;
+
+function loadPitchListings() {
+  if (cachedPitchListings) return Promise.resolve(cachedPitchListings);
+  if (!pitchLoadPromise) {
+    pitchLoadPromise = import('../data/pitchListings.js')
+      .then((mod) => {
+        cachedPitchListings = Array.isArray(mod.PITCH_LISTINGS) ? mod.PITCH_LISTINGS : [];
+        return cachedPitchListings;
+      })
+      .catch(() => []);
+  }
+  return pitchLoadPromise;
+}
 
 const _distCache = new Map();
 
@@ -18,13 +33,16 @@ export function useListings() {
   const setListingsError = useFilterStore((s) => s.setListingsError);
 
   useEffect(() => {
+    let cancelled = false;
     let merged = [];
     let rentalDone = false;
     let marketDone = false;
 
     const flush = () => {
+      if (cancelled) return;
       const fireIds = new Set(merged.map((m) => m.id));
-      const healthyPitch = PITCH_LISTINGS.filter(
+      const pitchSource = cachedPitchListings || [];
+      const healthyPitch = pitchSource.filter(
         (p) => p && p.id && p.lat && p.lng && !fireIds.has(p.id)
       ).map((p) => {
         if (!_distCache.has(p.id)) {
@@ -42,6 +60,9 @@ export function useListings() {
 
     setListingsLoading(true);
     setListingsError(null);
+    loadPitchListings().then(() => {
+      if (!cancelled) flush();
+    });
     flush();
 
     const unsubRentals = subscribeListingsCollection(
@@ -76,6 +97,7 @@ export function useListings() {
     );
 
     return () => {
+      cancelled = true;
       unsubRentals();
       unsubMarket();
     };
