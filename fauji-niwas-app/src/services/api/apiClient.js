@@ -86,3 +86,26 @@ export async function fetchBlob(url, options = {}) {
 export function executeOp(scope, operation, fallbackMessage) {
   return withErrorHandling(scope, operation, fallbackMessage);
 }
+
+/**
+ * Strips undefined, null, empty strings, and empty arrays from top-level
+ * Firestore write payloads so documents stay compact without corrupting
+ * numbers (0), booleans (false), or FieldValue sentinels.
+ *
+ * @template {Record<string, any>} T
+ * @param {T} payload
+ * @param {string[]} [omitKeys=[]]
+ * @returns {Partial<T>}
+ */
+export function pruneFirestorePayload(payload, omitKeys = []) {
+  if (!payload || typeof payload !== 'object') return {};
+  const omit = new Set(omitKeys);
+  const out = {};
+  for (const [k, v] of Object.entries(payload)) {
+    if (omit.has(k)) continue;
+    if (v === undefined || v === null || v === '') continue;
+    if (Array.isArray(v) && v.length === 0) continue;
+    out[k] = v;
+  }
+  return out;
+}

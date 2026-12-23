@@ -8,6 +8,7 @@ import {
   collection,
   query,
   orderBy,
+  limit,
   onSnapshot,
   addDoc,
   doc,
@@ -16,7 +17,7 @@ import {
 } from 'firebase/firestore';
 import { db } from '../../config/firebase.js';
 import { COLLECTIONS, DEFAULT_COORDS, POINTS_PER_LISTING } from '../../config/constants.js';
-import { executeOp } from './apiClient.js';
+import { executeOp, pruneFirestorePayload } from './apiClient.js';
 import { logger } from '../../utils/logger.js';
 
 /**
@@ -58,7 +59,7 @@ export function normalizeListingDoc(docSnap, collectionName) {
  * @returns {() => void}
  */
 export function subscribeListingsCollection(collectionName, onData, onError) {
-  const q = query(collection(db, collectionName), orderBy('createdAt', 'desc'));
+  const q = query(collection(db, collectionName), orderBy('createdAt', 'desc'), limit(250));
   return onSnapshot(
     q,
     (snap) => {
@@ -83,13 +84,16 @@ export function subscribeListingsCollection(collectionName, onData, onError) {
  */
 export async function createListing({ collectionName, payload, uid }) {
   return executeOp('ListingsApi', async () => {
-    const docRef = await addDoc(collection(db, collectionName), {
-      ...payload,
-      createdAt: Date.now(),
-      reportCount: 0,
-      uid: uid || 'unknown',
-      _collection: collectionName,
-    });
+    const compactPayload = pruneFirestorePayload(
+      {
+        ...payload,
+        createdAt: Date.now(),
+        reportCount: 0,
+        uid: uid || 'unknown',
+      },
+      ['_collection']
+    );
+    const docRef = await addDoc(collection(db, collectionName), compactPayload);
 
     if (uid) {
       await updateDoc(doc(db, COLLECTIONS.USERS, uid), {

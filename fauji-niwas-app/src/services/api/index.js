@@ -1,5 +1,5 @@
 export { AppError, normalizeError, withErrorHandling } from './errorHandler.js';
-export { request, fetchJson, fetchBlob, executeOp } from './apiClient.js';
+export { request, fetchJson, fetchBlob, executeOp, pruneFirestorePayload } from './apiClient.js';
 export * from './authApi.js';
 export * from './listingsApi.js';
 export * from './reviewsApi.js';

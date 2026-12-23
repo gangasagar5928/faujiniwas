@@ -27,14 +27,19 @@ export async function uploadListingImages(files, uid, onProgress) {
       const file = files[i];
       onProgress?.({ index: i + 1, total: files.length, stage: 'compress' });
       const compressed = await imageCompression(file, {
-        maxSizeMB: 0.2,
-        maxWidthOrHeight: 1080,
+        maxSizeMB: 0.14,
+        maxWidthOrHeight: 1024,
+        fileType: 'image/webp',
+        initialQuality: 0.78,
         useWebWorker: true,
       });
 
       onProgress?.({ index: i + 1, total: files.length, stage: 'upload' });
       const storageRef = ref(storage, `listings/${uid}_${Date.now()}_${i}.webp`);
-      const snapshot = await uploadBytes(storageRef, compressed);
+      const snapshot = await uploadBytes(storageRef, compressed, {
+        contentType: 'image/webp',
+        cacheControl: 'public,max-age=31536000,immutable',
+      });
       const url = await getDownloadURL(snapshot.ref);
       urls.push(url);
     }
@@ -69,12 +74,17 @@ export async function uploadChatImage(chatId, file) {
   return executeOp('StorageApi', async () => {
     const imageCompression = (await import('browser-image-compression')).default;
     const compressed = await imageCompression(file, {
-      maxSizeMB: 0.3,
-      maxWidthOrHeight: 1200,
+      maxSizeMB: 0.18,
+      maxWidthOrHeight: 1024,
+      fileType: 'image/webp',
+      initialQuality: 0.78,
       useWebWorker: true,
     });
     const storageRef = ref(storage, `chats/${chatId}/${Date.now()}.webp`);
-    const snap = await uploadBytes(storageRef, compressed);
+    const snap = await uploadBytes(storageRef, compressed, {
+      contentType: 'image/webp',
+      cacheControl: 'public,max-age=31536000,immutable',
+    });
     return await getDownloadURL(snap.ref);
   }, 'Failed to upload chat image.');
 }

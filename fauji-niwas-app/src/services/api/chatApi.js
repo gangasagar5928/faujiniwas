@@ -10,6 +10,7 @@ import {
   query,
   where,
   orderBy,
+  limit,
   onSnapshot,
   setDoc,
   addDoc,
@@ -18,7 +19,7 @@ import {
 } from 'firebase/firestore';
 import { db } from '../../config/firebase.js';
 import { COLLECTIONS } from '../../config/constants.js';
-import { executeOp } from './apiClient.js';
+import { executeOp, pruneFirestorePayload } from './apiClient.js';
 import { logger } from '../../utils/logger.js';
 
 /**
@@ -33,7 +34,8 @@ export function subscribeUserChats(uid, onData, onError) {
   const q = query(
     collection(db, COLLECTIONS.CHATS),
     where('participants', 'array-contains', uid),
-    orderBy('updatedAt', 'desc')
+    orderBy('updatedAt', 'desc'),
+    limit(50)
   );
   return onSnapshot(
     q,
@@ -56,7 +58,8 @@ export function subscribeUserChats(uid, onData, onError) {
 export function subscribeChatMessages(chatId, onData, onError) {
   const q = query(
     collection(db, COLLECTIONS.CHATS, chatId, COLLECTIONS.MESSAGES),
-    orderBy('createdAt', 'asc')
+    orderBy('createdAt', 'asc'),
+    limit(150)
   );
   return onSnapshot(
     q,
@@ -101,16 +104,19 @@ export async function sendEncryptedChatMessage({
       { merge: true }
     );
 
-    await addDoc(collection(db, COLLECTIONS.CHATS, chatId, COLLECTIONS.MESSAGES), {
-      senderId,
-      type,
-      e2ee: true,
-      textCipher,
-      textIv,
-      mediaCipher,
-      mediaIv,
-      createdAt: serverTimestamp(),
-    });
+    await addDoc(
+      collection(db, COLLECTIONS.CHATS, chatId, COLLECTIONS.MESSAGES),
+      pruneFirestorePayload({
+        senderId,
+        type,
+        e2ee: true,
+        textCipher,
+        textIv,
+        mediaCipher,
+        mediaIv,
+        createdAt: serverTimestamp(),
+      })
+    );
   }, 'Failed to send message.');
 }
 

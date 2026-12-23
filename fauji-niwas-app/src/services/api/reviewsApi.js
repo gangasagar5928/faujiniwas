@@ -9,13 +9,14 @@ import {
   query,
   where,
   orderBy,
+  limit,
   onSnapshot,
   addDoc,
   serverTimestamp,
 } from 'firebase/firestore';
 import { db } from '../../config/firebase.js';
 import { COLLECTIONS } from '../../config/constants.js';
-import { executeOp } from './apiClient.js';
+import { executeOp, pruneFirestorePayload } from './apiClient.js';
 import { logger } from '../../utils/logger.js';
 
 /**
@@ -28,7 +29,11 @@ import { logger } from '../../utils/logger.js';
  * @returns {() => void}
  */
 export function subscribeListingReviews(collectionRoot, listingId, onData, onError) {
-  const q = query(collection(db, collectionRoot, listingId, COLLECTIONS.REVIEWS), orderBy('createdAt', 'desc'));
+  const q = query(
+    collection(db, collectionRoot, listingId, COLLECTIONS.REVIEWS),
+    orderBy('createdAt', 'desc'),
+    limit(50)
+  );
   return onSnapshot(
     q,
     (snap) => onData(snap.docs.map((d) => ({ id: d.id, ...d.data() }))),
@@ -54,13 +59,16 @@ export async function addListingReview({ collectionRoot, listingId, uid, userNam
   return executeOp(
     'ReviewsApi',
     () =>
-      addDoc(collection(db, collectionRoot, listingId, COLLECTIONS.REVIEWS), {
-        uid,
-        userName,
-        rating,
-        text,
-        createdAt: Date.now(),
-      }),
+      addDoc(
+        collection(db, collectionRoot, listingId, COLLECTIONS.REVIEWS),
+        pruneFirestorePayload({
+          uid,
+          userName,
+          rating,
+          text,
+          createdAt: Date.now(),
+        })
+      ),
     'Failed to submit review.'
   );
 }
@@ -74,7 +82,7 @@ export async function addListingReview({ collectionRoot, listingId, uid, userNam
  * @returns {() => void}
  */
 export function subscribeFoodReviews(cityKey, onData, onError) {
-  const q = query(collection(db, COLLECTIONS.FOOD_REVIEWS), where('city', '==', cityKey));
+  const q = query(collection(db, COLLECTIONS.FOOD_REVIEWS), where('city', '==', cityKey), limit(100));
   return onSnapshot(
     q,
     (snap) => {
@@ -112,14 +120,17 @@ export async function addFoodReview({ vendorId, cityKey, uid, rating, comment })
   return executeOp(
     'ReviewsApi',
     () =>
-      addDoc(collection(db, COLLECTIONS.FOOD_REVIEWS), {
-        vendorId,
-        city: cityKey,
-        uid,
-        rating,
-        comment,
-        createdAt: serverTimestamp(),
-      }),
+      addDoc(
+        collection(db, COLLECTIONS.FOOD_REVIEWS),
+        pruneFirestorePayload({
+          vendorId,
+          city: cityKey,
+          uid,
+          rating,
+          comment,
+          createdAt: serverTimestamp(),
+        })
+      ),
     'Failed to submit rating.'
   );
 }

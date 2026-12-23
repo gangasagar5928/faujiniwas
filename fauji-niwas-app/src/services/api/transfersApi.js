@@ -3,7 +3,7 @@
  *
  * Manages real-time posting transfer announcements in the `transfers` collection.
  */
-import { collection, query, orderBy, onSnapshot, addDoc } from 'firebase/firestore';
+import { collection, query, orderBy, limit, onSnapshot, addDoc } from 'firebase/firestore';
 import { db } from '../../config/firebase.js';
 import { COLLECTIONS } from '../../config/constants.js';
 import { executeOp } from './apiClient.js';
@@ -17,7 +17,7 @@ import { logger } from '../../utils/logger.js';
  * @returns {() => void}
  */
 export function subscribeTransfers(onData, onError) {
-  const q = query(collection(db, COLLECTIONS.TRANSFERS), orderBy('createdAt', 'desc'));
+  const q = query(collection(db, COLLECTIONS.TRANSFERS), orderBy('createdAt', 'desc'), limit(50));
   return onSnapshot(
     q,
     (snap) => onData(snap.docs.map((d) => ({ id: d.id, ...d.data() }))),
