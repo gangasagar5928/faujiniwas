@@ -8,7 +8,11 @@
       "**/node_modules/**",
       "**/security-scanner.html",
       "**/scanner.css",
-      "**/home.html"
+      "**/home.html",
+      "**/city-seo-template.html",
+      "**/pitch_data.js",
+      "**/assets/app_mockup.png",
+      "**/assets/hero_tactical_bg.png"
     ],
     "rewrites": [
       { "source": "/app", "destination": "/app.html" },
