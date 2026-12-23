@@ -206,6 +206,7 @@ function generateCityPage(html, city) {
       "url": pageUrl,
       "description": description,
       "inLanguage": "en-IN",
+      "dateModified": "2026-12-23",
       "isPartOf": { "@type": "WebSite", "name": "FaujiNiwas", "url": BASE }
     },
     {
@@ -288,9 +289,9 @@ function generateCityPage(html, city) {
       "name": `Rental Properties near ${cantName}`,
       "numberOfItems": parseInt(listings),
       "itemListElement": [
-        { "@type": "Residence", "name": `1 BHK Flat near ${name} Cantt`, "url": `${BASE}/` },
-        { "@type": "Residence", "name": `2 BHK Flat near ${name} Cantt`, "url": `${BASE}/` },
-        { "@type": "Residence", "name": `3 BHK House near ${cantName}`, "url": `${BASE}/` }
+        { "@type": "Residence", "name": `1 BHK Flat near ${name} Cantt`, "url": `${BASE}/app?city=${encodeURIComponent(citySlugShort)}` },
+        { "@type": "Residence", "name": `2 BHK Flat near ${name} Cantt`, "url": `${BASE}/app?city=${encodeURIComponent(citySlugShort)}` },
+        { "@type": "Residence", "name": `3 BHK House near ${cantName}`, "url": `${BASE}/app?city=${encodeURIComponent(citySlugShort)}` }
       ]
     }
   ];
@@ -342,6 +343,9 @@ function generateCityPage(html, city) {
     .replace(/\{\{OG_URL\}\}/g, pageUrl)
     .replace(/\{\{OG_IMAGE\}\}/g, ogImage)
     .replace(/\{\{OG_SITE_NAME\}\}/g, 'FaujiNiwas')
+    .replace(/\{\{GEO_PLACENAME\}\}/g, `${city.addressLocality}, ${city.addressRegion}, India`)
+    .replace(/\{\{GEO_POSITION\}\}/g, `${city.lat};${city.lng}`)
+    .replace(/\{\{GEO_ICBM\}\}/g, `${city.lat}, ${city.lng}`)
     .replace(/\{\{TWITTER_TITLE\}\}/g, ogTitle)
     .replace(/\{\{TWITTER_DESCRIPTION\}\}/g, ogDescription)
     .replace(/\{\{TWITTER_IMAGE\}\}/g, ogImage)
