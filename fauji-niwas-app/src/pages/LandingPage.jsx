@@ -425,8 +425,12 @@ export default function LandingPage() {
             <article className="founder">
               <div className="founder-avatar">
                 <img 
-                  src="/aman.png" 
+                  src="/aman.webp" 
                   alt="Aman Kumar Singh" 
+                  width="54"
+                  height="54"
+                  loading="lazy"
+                  decoding="async"
                   onError={(e) => { e.target.style.display = 'none'; e.target.parentNode.textContent = 'AS'; }} 
                 />
               </div>
@@ -447,8 +451,12 @@ export default function LandingPage() {
             <article className="founder">
               <div className="founder-avatar">
                 <img 
-                  src="/anurag.png" 
+                  src="/anurag.webp" 
                   alt="Anurag Kumar Singh" 
+                  width="54"
+                  height="54"
+                  loading="lazy"
+                  decoding="async"
                   onError={(e) => { e.target.style.display = 'none'; e.target.parentNode.textContent = 'AK'; }} 
                 />
               </div>

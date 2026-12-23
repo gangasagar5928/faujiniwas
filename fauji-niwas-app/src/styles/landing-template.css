@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap');
+/* Google Fonts loaded in HTML <head> */
 
 :root {
   font-family: 'DM Sans', sans-serif;
@@ -258,7 +258,7 @@ button, input {
   background: 
     linear-gradient(90deg, #10110f 0%, rgba(16,17,15,.45) 30%, rgba(16,17,15,.05) 100%),
     linear-gradient(0deg, #10110f 0%, transparent 40%),
-    url('/images/hero-service-member.jpg') center right/cover no-repeat;
+    url('/images/hero-service-member.webp') center right/cover no-repeat;
   opacity: .92;
 }
 
