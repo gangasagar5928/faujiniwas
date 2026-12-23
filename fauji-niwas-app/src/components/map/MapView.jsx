@@ -12,7 +12,7 @@ import { useFilterStore, getFilteredListings } from '../../store/filterStore';
 import { useUiStore } from '../../store/uiStore';
 import { SSB_DORMS, ARMY_SCHOOLS, CITY_ALIASES } from '../../data';
 import { isWithinIndiaBounds } from '../../services/api';
-import { toValidLatLng } from '../../services/domain/geoService';
+import { toValidLatLng, buildGoogleMapsDirUrl } from '../../services/domain/geoService';
 import { readJsonStorage, readStorage, writeStorage } from '../../utils/storage';
 import { ErrorBoundary } from '../common';
 import RentalMarker from './RentalMarker';
@@ -217,10 +217,11 @@ export default function MapView({ properties = null, onBoundsChange = null }) {
           >
             <span style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
               🧭 {activeRoute.fromLabel || 'Home'} → {activeRoute.toLabel}
-              {activeRoute.distKm ? ` (${activeRoute.distKm} km)` : ''}
+              {activeRoute.distKm ? ` (${activeRoute.distKm} km` : ''}
+              {activeRoute.distKm && activeRoute.roadMins ? ` · ~${activeRoute.roadMins}m)` : activeRoute.distKm ? ')' : ''}
             </span>
             <a
-              href={`https://www.google.com/maps/dir/?api=1&origin=${activeRoute.from?.[0] ?? activeRoute.to[0]},${activeRoute.from?.[1] ?? activeRoute.to[1]}&destination=${activeRoute.to[0]},${activeRoute.to[1]}&travelmode=driving`}
+              href={buildGoogleMapsDirUrl(activeRoute.from, activeRoute.to)}
               target="_blank"
               rel="noopener noreferrer"
               style={{ color: '#059669', fontWeight: 800, whiteSpace: 'nowrap', textDecoration: 'underline' }}

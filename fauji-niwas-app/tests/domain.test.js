@@ -10,6 +10,8 @@ import {
   toValidLatLng,
   calculateDistanceKm,
   findNearestFacility,
+  buildGoogleMapsDirUrl,
+  buildGoogleMapsEmbedUrl,
 } from '../src/services/domain/geoService.js';
 import {
   parseSmartSearchQuery,
@@ -78,6 +80,25 @@ describe('geoService', () => {
     const nearest = findNearestFacility(facilities, 18.5204, 73.8567);
     assert.equal(nearest.name, 'MH Khadki');
     assert.ok(Number(nearest.dist) < 10);
+  });
+
+  it('builds valid Google Maps directions and embed URLs', () => {
+    const dir = buildGoogleMapsDirUrl([28.6139, 77.209], [28.5961, 77.1587]);
+    assert.equal(
+      dir,
+      'https://www.google.com/maps/dir/?api=1&origin=28.6139,77.209&destination=28.5961,77.1587&travelmode=driving'
+    );
+    assert.equal(buildGoogleMapsDirUrl(null, null), '#');
+
+    const embed = buildGoogleMapsEmbedUrl([28.6139, 77.209], [28.5961, 77.1587]);
+    assert.equal(
+      embed,
+      'https://www.google.com/maps?saddr=28.6139,77.209&daddr=28.5961,77.1587&output=embed'
+    );
+    assert.equal(
+      buildGoogleMapsEmbedUrl(null, [28.5961, 77.1587]),
+      'https://www.google.com/maps?q=28.5961,77.1587&z=15&output=embed'
+    );
   });
 });
 

@@ -8,7 +8,7 @@ import { useUserStore } from '../../store/userStore';
 import { useUiStore } from '../../store/uiStore';
 import { useAuth } from '../../hooks/useAuth';
 import { ARMY_SCHOOLS, MILITARY_HOSPITALS, CANTEENS, SSB_DORMS } from '../../data';
-import { subscribeListingReviews, addListingReview, normalizeError } from '../../services/api';
+import { subscribeListingReviews, addListingReview, normalizeError, fetchDrivingRoute } from '../../services/api';
 import {
   evaluateHraArbitrage,
   getHraPriceBracket,
@@ -18,6 +18,8 @@ import {
   calculateListingReputation,
   generateNeighborhoodInsight,
   toValidLatLng,
+  buildGoogleMapsDirUrl,
+  buildGoogleMapsEmbedUrl,
 } from '../../services/domain';
 import { sanitizeText } from '../../services/security';
 import { getFallbackPhotos, formatRelativeAge, parsePrice } from '../../utils/format';
@@ -42,6 +44,7 @@ export default function DetailModal({ id, onClose }) {
   const [submittingRev, setSubmittingRev] = useState(false);
   const [showPremiumModal, setShowPremiumModal] = useState(false);
   const [fallbackPitch, setFallbackPitch] = useState(null);
+  const [routeModal, setRouteModal] = useState(null);
 
   const addSeen = useUserStore((s) => s.addSeen);
   const addContacted = useUserStore((s) => s.addContacted);
@@ -81,6 +84,7 @@ export default function DetailModal({ id, onClose }) {
 
   useLayoutEffect(() => {
     setImgIdx(0);
+    setRouteModal(null);
     const content = document.getElementById('detail-content');
     if (content) content.scrollTop = 0;
     if (carRef.current) carRef.current.scrollLeft = 0;
@@ -141,6 +145,56 @@ export default function DetailModal({ id, onClose }) {
       .filter((f) => f && Number.isFinite(Number(f.dist)))
       .sort((a, b) => Number(a.dist) - Number(b.dist))[0] || null;
   const aiInsight = generateNeighborhoodInsight(r, { nearestSchool, nearestHosp });
+
+  const openFacilityRoute = ({ icon = '🧭', label, name, destCoords, straightDistKm }) => {
+    const dest = destCoords ? toValidLatLng(destCoords[0], destCoords[1]) : null;
+    if (!dest) {
+      showToast('Exact facility coordinates are unavailable for routing.', 'err');
+      return;
+    }
+    const origin = toValidLatLng(r.lat, r.lng);
+    const embedUrl = buildGoogleMapsEmbedUrl(origin, dest);
+    const mapsUrl = buildGoogleMapsDirUrl(origin, dest);
+    const parsedDist = Number(straightDistKm);
+    const fallbackMins = Number.isFinite(parsedDist) ? Math.max(1, Math.round(parsedDist * 3)) : null;
+
+    setRouteModal({
+      icon,
+      label,
+      toLabel: name || label,
+      fromLabel: displayName,
+      origin,
+      dest,
+      straightDistKm: Number.isFinite(parsedDist) ? parsedDist.toFixed(1) : null,
+      roadDistKm: null,
+      roadMins: fallbackMins,
+      roadCoords: null,
+      loadingRoute: Boolean(origin),
+      iframeReady: false,
+      embedUrl,
+      mapsUrl,
+    });
+
+    if (origin) {
+      fetchDrivingRoute(origin, dest).then((road) => {
+        if (!road) {
+          setRouteModal((prev) => (prev ? { ...prev, loadingRoute: false } : null));
+          return;
+        }
+        setRouteModal((prev) =>
+          prev && prev.dest[0] === dest[0] && prev.dest[1] === dest[1]
+            ? {
+                ...prev,
+                roadDistKm: road.distanceKm,
+                roadMins: road.durationMins,
+                roadCoords: road.coordinates,
+                loadingRoute: false,
+              }
+            : prev
+        );
+      });
+    }
+  };
 
   return (
     <div className="modal-backdrop" role="dialog" aria-modal="true" onClick={(e) => e.target === e.currentTarget && onClose()}>
@@ -477,35 +531,21 @@ export default function DetailModal({ id, onClose }) {
                     { icon: '🏫', label: 'APS/KV', dist: nearestSchool ? nearestSchool.dist : '—', name: nearestSchool?.name, raw: nearestSchool },
                   ].map(({ icon, label, dist, name, raw }) => {
                     const destCoords = toValidLatLng(raw?.lat, raw?.lng);
-                    const originCoords = toValidLatLng(r.lat, r.lng);
-                    const originParam = originCoords ? `&origin=${originCoords[0]},${originCoords[1]}` : '';
-                    const mapsUrl = destCoords
-                      ? `https://www.google.com/maps/dir/?api=1${originParam}&destination=${destCoords[0]},${destCoords[1]}&travelmode=driving`
-                      : '#';
 
                     return (
-                      <a
+                      <button
+                        type="button"
                         key={label}
-                        href={mapsUrl}
-                        target={destCoords ? '_blank' : undefined}
-                        rel={destCoords ? 'noopener noreferrer' : undefined}
                         className="hover-scan"
-                        onClick={(e) => {
-                          if (!destCoords) {
-                            e.preventDefault();
-                            showToast('Exact facility coordinates are unavailable for routing.', 'err');
-                            return;
-                          }
-                          setActiveRoute({
-                            from: originCoords || destCoords,
-                            to: destCoords,
-                            fromLabel: displayName,
-                            toLabel: name || label,
-                            distKm: dist,
-                          });
-                          showToast(`Showing route to ${name || label}! 🧭`, 'ok');
-                          setTimeout(() => onClose({ skipHistory: true }), 120);
-                        }}
+                        onClick={() =>
+                          openFacilityRoute({
+                            icon,
+                            label,
+                            name,
+                            destCoords,
+                            straightDistKm: dist,
+                          })
+                        }
                         style={{
                           flex: '0 0 auto',
                           textAlign: 'left',
@@ -515,7 +555,6 @@ export default function DetailModal({ id, onClose }) {
                           padding: '10px 14px',
                           minWidth: 110,
                           cursor: destCoords ? 'pointer' : 'default',
-                          textDecoration: 'none',
                           display: 'block',
                         }}
                       >
@@ -525,7 +564,7 @@ export default function DetailModal({ id, onClose }) {
                         <div style={{ fontSize: 9, color: 'var(--muted)', marginTop: 2, maxWidth: 90, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }} title={name}>
                           {name || 'Searching...'}
                         </div>
-                      </a>
+                      </button>
                     );
                   })}
                 </div>
@@ -603,51 +642,32 @@ export default function DetailModal({ id, onClose }) {
               🍽️ Nearby Mess &amp; Hotels in {r.city}
             </button>
             {(() => {
-              const origin = toValidLatLng(r.lat, r.lng);
               const dest = toValidLatLng(closestFacility?.lat, closestFacility?.lng);
-              const navUrl =
-                origin && dest
-                  ? `https://www.google.com/maps/dir/?api=1&origin=${origin[0]},${origin[1]}&destination=${dest[0]},${dest[1]}&travelmode=driving`
-                  : origin || dest
-                    ? `https://www.google.com/maps/dir/?api=1&destination=${(dest || origin)[0]},${(dest || origin)[1]}&travelmode=driving`
-                    : '#';
               return (
-                <a
-                  href={navUrl}
-                  target={origin || dest ? '_blank' : undefined}
-                  rel={origin || dest ? 'noopener noreferrer' : undefined}
+                <button
+                  type="button"
                   className={styles.wideBtn}
                   style={{
                     color: '#14b8a6',
                     borderColor: 'rgba(20,184,166,.3)',
                     background: 'rgba(20,184,166,.07)',
                     display: 'block',
+                    width: '100%',
                     textAlign: 'center',
-                    textDecoration: 'none',
+                    cursor: 'pointer',
                   }}
-                  onClick={(e) => {
-                    if (!origin && !dest) {
-                      e.preventDefault();
-                      showToast('Location coordinates are unavailable for this listing.', 'err');
-                      return;
-                    }
-                    if (origin && dest) {
-                      setActiveRoute({
-                        from: origin,
-                        to: dest,
-                        fromLabel: displayName,
-                        toLabel: closestFacility.name,
-                        distKm: closestFacility.dist,
-                      });
-                      showToast(`Opening directions to ${closestFacility.name} 🧭`, 'ok');
-                      setTimeout(() => onClose({ skipHistory: true }), 120);
-                    } else {
-                      showToast('Opening Google Maps directions 🧭', 'ok');
-                    }
-                  }}
+                  onClick={() =>
+                    openFacilityRoute({
+                      icon: '🧭',
+                      label: closestFacility?.type || 'Nearest Facility',
+                      name: closestFacility?.name || 'Nearest Defence Facility',
+                      destCoords: dest,
+                      straightDistKm: closestFacility?.dist,
+                    })
+                  }
                 >
                   📍 Commute Navigator
-                </a>
+                </button>
               );
             })()}
 
@@ -793,6 +813,196 @@ export default function DetailModal({ id, onClose }) {
         <button type="button" className={styles.closeBtn} onClick={onClose}>
           ✕
         </button>
+
+        {routeModal && (
+          <div
+            className="modal-backdrop"
+            style={{ zIndex: 100000, background: 'rgba(0,0,0,0.78)' }}
+            onClick={(e) => {
+              e.stopPropagation();
+              if (e.target === e.currentTarget) setRouteModal(null);
+            }}
+          >
+            <div
+              className="mc glass-tactical"
+              style={{
+                maxWidth: 680,
+                width: '94%',
+                padding: 0,
+                borderRadius: 18,
+                overflow: 'hidden',
+                display: 'flex',
+                flexDirection: 'column',
+                maxHeight: '90vh',
+              }}
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div
+                style={{
+                  padding: '14px 16px',
+                  borderBottom: '1px solid var(--border2)',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  gap: 12,
+                }}
+              >
+                <div style={{ minWidth: 0 }}>
+                  <div style={{ fontSize: 11, fontWeight: 700, color: 'var(--accent)', textTransform: 'uppercase', letterSpacing: '0.06em' }}>
+                    {routeModal.icon} Google Maps Route &amp; Distance
+                  </div>
+                  <div style={{ fontSize: 14, fontWeight: 800, color: 'var(--text)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', marginTop: 2 }}>
+                    {routeModal.fromLabel} → {routeModal.toLabel}
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setRouteModal(null)}
+                  aria-label="Close Google Maps popup"
+                  style={{
+                    background: 'var(--card2)',
+                    border: '1px solid var(--border2)',
+                    color: 'var(--text)',
+                    width: 32,
+                    height: 32,
+                    borderRadius: 999,
+                    cursor: 'pointer',
+                    fontWeight: 800,
+                    flexShrink: 0,
+                  }}
+                >
+                  ✕
+                </button>
+              </div>
+
+              <div
+                style={{
+                  padding: '10px 16px',
+                  display: 'flex',
+                  flexWrap: 'wrap',
+                  alignItems: 'center',
+                  gap: 10,
+                  background: 'rgba(20,184,166,0.08)',
+                  borderBottom: '1px solid var(--border2)',
+                  fontSize: 12,
+                  fontWeight: 700,
+                }}
+              >
+                <span style={{ color: '#14b8a6' }}>
+                  🛣️ Road Distance:{' '}
+                  {routeModal.roadDistKm
+                    ? `${routeModal.roadDistKm} km`
+                    : routeModal.loadingRoute
+                      ? 'Calculating...'
+                      : routeModal.straightDistKm
+                        ? `~${routeModal.straightDistKm} km (direct)`
+                        : '—'}
+                </span>
+                {routeModal.roadMins != null && (
+                  <span style={{ color: 'var(--accent)' }}>
+                    ⏱️ Est. Drive: ~{routeModal.roadMins} min{routeModal.roadMins === 1 ? '' : 's'}
+                  </span>
+                )}
+                {routeModal.straightDistKm && routeModal.roadDistKm && (
+                  <span style={{ color: 'var(--muted)', fontWeight: 600 }}>
+                    (Air distance: {routeModal.straightDistKm} km)
+                  </span>
+                )}
+              </div>
+
+              <div style={{ position: 'relative', width: '100%', height: '380px', maxHeight: '55vh', background: '#0f172a' }}>
+                {!routeModal.iframeReady && (
+                  <div
+                    style={{
+                      position: 'absolute',
+                      inset: 0,
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      color: '#cbd5e1',
+                      fontSize: 13,
+                      fontWeight: 600,
+                      pointerEvents: 'none',
+                    }}
+                  >
+                    Loading Google Maps route...
+                  </div>
+                )}
+                <iframe
+                  title={`Route to ${routeModal.toLabel}`}
+                  src={routeModal.embedUrl}
+                  width="100%"
+                  height="100%"
+                  style={{ border: 0, display: 'block' }}
+                  loading="eager"
+                  allowFullScreen
+                  referrerPolicy="no-referrer-when-downgrade"
+                  onLoad={() => setRouteModal((prev) => (prev ? { ...prev, iframeReady: true } : null))}
+                />
+              </div>
+
+              <div
+                style={{
+                  padding: '12px 16px',
+                  borderTop: '1px solid var(--border2)',
+                  display: 'flex',
+                  flexWrap: 'wrap',
+                  gap: 10,
+                  justifyContent: 'space-between',
+                }}
+              >
+                <button
+                  type="button"
+                  onClick={() => {
+                    setActiveRoute({
+                      from: routeModal.origin || routeModal.dest,
+                      to: routeModal.dest,
+                      fromLabel: routeModal.fromLabel,
+                      toLabel: routeModal.toLabel,
+                      distKm: routeModal.roadDistKm || routeModal.straightDistKm,
+                      roadMins: routeModal.roadMins,
+                      roadCoords: routeModal.roadCoords,
+                    });
+                    setRouteModal(null);
+                    showToast(`Showing route to ${routeModal.toLabel} on Portal Map 🧭`, 'ok');
+                    onClose();
+                  }}
+                  style={{
+                    flex: '1 1 180px',
+                    padding: '10px 14px',
+                    borderRadius: 10,
+                    border: '1px solid rgba(245,158,11,0.4)',
+                    background: 'rgba(245,158,11,0.12)',
+                    color: '#f59e0b',
+                    fontWeight: 800,
+                    fontSize: 12.5,
+                    cursor: 'pointer',
+                  }}
+                >
+                  🗺️ Show Path on Portal Map
+                </button>
+                <a
+                  href={routeModal.mapsUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  style={{
+                    flex: '1 1 180px',
+                    padding: '10px 14px',
+                    borderRadius: 10,
+                    background: 'linear-gradient(135deg, #059669, #10b981)',
+                    color: '#fff',
+                    fontWeight: 800,
+                    fontSize: 12.5,
+                    textAlign: 'center',
+                    textDecoration: 'none',
+                  }}
+                >
+                  ↗ Open Full Google Maps
+                </a>
+              </div>
+            </div>
+          </div>
+        )}
 
         {showPremiumModal && (
           <div

@@ -2,7 +2,7 @@ import { useEffect, useState, useRef } from 'react';
 import { Marker, Circle, Polyline, useMap, Popup } from 'react-leaflet';
 import { DEFAULT_COORDS, STORAGE_KEYS } from '../../config/constants';
 import { ARMY_SCHOOLS, MILITARY_HOSPITALS, CANTEENS } from '../../data';
-import { detectIpLocation, isWithinIndiaBounds } from '../../services/api';
+import { detectIpLocation, isWithinIndiaBounds, fetchDrivingRoute } from '../../services/api';
 import { toValidLatLng } from '../../services/domain/geoService';
 import { writeJsonStorage } from '../../utils/storage';
 import { hasConsentFor } from '../../utils/consent';
@@ -318,20 +318,48 @@ export function BoundsHandler({ properties, onBoundsChange }) {
  */
 export function ActiveRouteLayer({ activeRoute }) {
   const map = useMap();
+  const [fetchedCoords, setFetchedCoords] = useState(null);
+
+  const to = activeRoute?.to ? toValidLatLng(activeRoute.to[0], activeRoute.to[1]) : null;
+  const from = activeRoute?.from ? toValidLatLng(activeRoute.from[0], activeRoute.from[1]) : null;
+  const toLat = to?.[0] ?? null;
+  const toLng = to?.[1] ?? null;
+  const fromLat = from?.[0] ?? null;
+  const fromLng = from?.[1] ?? null;
+  const hasOrigin = Boolean(from && to && (fromLat !== toLat || fromLng !== toLng));
+  const presetCoords = Array.isArray(activeRoute?.roadCoords) && activeRoute.roadCoords.length >= 2
+    ? activeRoute.roadCoords
+    : null;
+  const roadCoords = presetCoords || fetchedCoords;
 
   useEffect(() => {
-    if (!activeRoute?.to) return;
-    const to = toValidLatLng(activeRoute.to[0], activeRoute.to[1]);
-    const from = toValidLatLng(activeRoute.from?.[0], activeRoute.from?.[1]);
-    if (!to) return;
+    if (!hasOrigin || presetCoords) {
+      setFetchedCoords(null);
+      return;
+    }
+    let cancelled = false;
+    fetchDrivingRoute([fromLat, fromLng], [toLat, toLng]).then((road) => {
+      if (!cancelled && road?.coordinates?.length >= 2) {
+        setFetchedCoords(road.coordinates);
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [hasOrigin, presetCoords, fromLat, fromLng, toLat, toLng]);
+
+  useEffect(() => {
+    if (toLat == null || toLng == null) return;
 
     const fitRoute = () => {
       try {
         map.invalidateSize();
-        if (from && (from[0] !== to[0] || from[1] !== to[1])) {
-          map.fitBounds([from, to], { padding: [70, 70], maxZoom: 15, animate: true });
+        if (roadCoords && roadCoords.length >= 2) {
+          map.fitBounds(roadCoords, { padding: [70, 70], maxZoom: 15, animate: true });
+        } else if (hasOrigin && fromLat != null && fromLng != null) {
+          map.fitBounds([[fromLat, fromLng], [toLat, toLng]], { padding: [70, 70], maxZoom: 15, animate: true });
         } else {
-          map.flyTo(to, 15, { duration: 1.0 });
+          map.flyTo([toLat, toLng], 15, { duration: 1.0 });
         }
       } catch (err) {
         logger.warn('ActiveRouteLayer', 'Failed fitting route bounds', err);
@@ -345,22 +373,29 @@ export function ActiveRouteLayer({ activeRoute }) {
       clearTimeout(timer);
       window.removeEventListener('mobile-tab-map', fitRoute);
     };
-  }, [map, activeRoute]);
+  }, [map, toLat, toLng, fromLat, fromLng, hasOrigin, roadCoords]);
 
-  if (!activeRoute?.to) return null;
-  const to = toValidLatLng(activeRoute.to[0], activeRoute.to[1]);
-  const from = toValidLatLng(activeRoute.from?.[0], activeRoute.from?.[1]);
   if (!to) return null;
 
-  const hasOrigin = Boolean(from && (from[0] !== to[0] || from[1] !== to[1]));
+  const polylinePositions = roadCoords && roadCoords.length >= 2 ? roadCoords : [from, to];
 
   return (
     <>
       {hasOrigin && (
-        <Polyline
-          positions={[from, to]}
-          pathOptions={{ color: '#f59e0b', weight: 4, dashArray: '8 8', opacity: 0.95 }}
-        />
+        <>
+          <Polyline
+            positions={polylinePositions}
+            pathOptions={{ color: '#0f172a', weight: 7, opacity: 0.45 }}
+          />
+          <Polyline
+            positions={polylinePositions}
+            pathOptions={
+              roadCoords
+                ? { color: '#f59e0b', weight: 4.5, opacity: 0.95 }
+                : { color: '#f59e0b', weight: 4, dashArray: '8 8', opacity: 0.95 }
+            }
+          />
+        </>
       )}
       {hasOrigin && (
         <Marker position={from}>
